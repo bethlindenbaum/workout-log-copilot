@@ -7,3 +7,5 @@ The interface uses Streamlit and Altair. Storage, HTTP requests, and CSV export 
 Before submission, add a specific account of the author's subsequent changes, experiments, debugging, and any additional AI-generated work.
 
 The optional training command uses PyTorch, Hugging Face Transformers, PEFT, and Accelerate. It follows the [Transformers Trainer](https://huggingface.co/docs/transformers/main/main_classes/trainer) and [PEFT integration](https://huggingface.co/docs/transformers/main/peft) documentation.
+
+The local inference setup uses [MLX-LM](https://github.com/ml-explore/mlx-lm) and the [MLX Community 4-bit conversion of Qwen2.5-1.5B-Instruct](https://huggingface.co/mlx-community/Qwen2.5-1.5B-Instruct-4bit).

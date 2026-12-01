@@ -30,3 +30,24 @@ export COPILOT_API_KEY='your-key'
 The server must support the OpenAI-compatible `POST /chat/completions` interface. Use the base URL up to and including its version prefix, when applicable. Omit the key for a local endpoint that does not require authentication. The parser selector appears after restart. Only the current message, unresolved message, unit preference, and active workout sets are sent to a configured endpoint. Keep credentials out of Git.
 
 The evaluation runner’s optional `--json-mode` requests JSON object mode. Use it only with a server that supports that option.
+
+### Run Qwen locally on an Apple Silicon Mac
+
+Install MLX-LM in a separate virtual environment if you also plan to use the optional Transformers training dependencies. From the repository root:
+
+```sh
+python3 -m venv runtime/mlx-venv
+runtime/mlx-venv/bin/python -m pip install 'mlx-lm==0.32.2'
+HF_HOME=runtime/huggingface runtime/mlx-venv/bin/mlx_lm.server --host 127.0.0.1 --port 8516 \\
+  --model mlx-community/Qwen2.5-1.5B-Instruct-4bit
+```
+
+The first launch downloads the model to the ignored `runtime/` directory. Leave the server running. In a second terminal at the repository root, start the app:
+
+```sh
+export COPILOT_API_BASE=http://127.0.0.1:8516/v1
+export COPILOT_MODEL=mlx-community/Qwen2.5-1.5B-Instruct-4bit
+.venv/bin/python -m streamlit run src/app.py --server.address 127.0.0.1 --server.port 8517
+```
+
+Choose **Language model · few-shot** in the app. Model requests stay on your Mac with this local endpoint. Review the table before saving, and use **Rules baseline** in the parser selector to compare behavior. Run `.venv/bin/python -m src.evaluate --mode few-shot` from the same configured terminal to replay the development fixtures.
