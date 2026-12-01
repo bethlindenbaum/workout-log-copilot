@@ -136,7 +136,7 @@ def log_view():
         if state.sets:
             workout_table(state.sets)
         else:
-            st.info("Your logged sets will appear here.")
+            st.caption("Your logged sets will appear here.")
         actions = st.columns(3)
         if actions[0].button("Save workout", type="primary", disabled=not state.sets):
             try:
@@ -168,7 +168,7 @@ def progress_view():
         st.error("Workout history could not be loaded.")
         return
     if not workouts:
-        st.info("Save a workout to start tracking progression.")
+        st.caption("Save a workout to start tracking progression.")
         return
     exercises = {row.exercise_id: row.exercise for _, _, sets in workouts for row in sets}
     exercise_id = st.selectbox("Exercise", sorted(exercises), format_func=exercises.get)
@@ -182,7 +182,10 @@ def progress_view():
         tooltip = ["Date:T", "Session:Q", "Reps:Q"]
         if metric == "Load":
             tooltip.append(alt.Tooltip("Load:Q", title=title))
-        chart = alt.Chart(alt.Data(values=points)).mark_line(point=True, color="#087357").encode(
+        chart_colors = st.get_option("theme.chartCategoricalColors")
+        chart = alt.Chart(alt.Data(values=points)).mark_line(
+            color=chart_colors[0] if chart_colors else alt.Undefined, point=True, strokeWidth=3,
+        ).encode(
             x=alt.X("Date:T", title="Workout date", axis=alt.Axis(format="%b %d")),
             y=alt.Y(f"{metric}:Q", title=title, scale=alt.Scale(zero=False)),
             order="Sequence:Q",
@@ -191,7 +194,7 @@ def progress_view():
         st.altair_chart(chart, width="stretch")
         st.caption("Best working set per workout. Hover to see the set’s reps.")
     else:
-        st.info("No working sets for this exercise in the selected chart mode.")
+        st.caption("No working sets for this exercise in the selected chart mode.")
     matching = [entry for entry in reversed(workouts) if any(row.exercise_id == exercise_id for row in entry[2])]
     names = {workout_id: performed_on for workout_id, performed_on, _ in matching}
     chosen = st.selectbox("Past workout", list(names), format_func=lambda key: f"{names[key]} · Session {key}")
