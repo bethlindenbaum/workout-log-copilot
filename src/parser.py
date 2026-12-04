@@ -36,12 +36,12 @@ CORRECTION = re.compile(
 )
 EXERCISE_CORRECTION = re.compile(
     r"(?:no[, ]+|actually[, ]+)?(?:make|change|rename)\s+"
-    r"(?P<target>it|that|(?:the )?last set|set\s+\d+)\s+(?:to\s+)?"
+    r"(?P<target>it|that|(?:the )?last set|set\s+\d+)\s+(?:(?:back\s+)?to\s+)?"
     r"(?P<exercise>[^.!?]+)[.!?]?",
     re.I,
 )
 IMPLICIT_EXERCISE_CORRECTION = re.compile(
-    r"(?:no|actually)[, ]+I\s+(?:did\s+)?(?P<exercise>[a-z -]+)[.!?]?",
+    r"(?:(?:no|actually)[, ]+I\s+|I\s+actually\s+)(?:did\s+)?(?P<exercise>[a-z -]+)[.!?]?",
     re.I,
 )
 REMOVE_EXERCISE = re.compile(r"(?:remove|delete)\s+(?:the\s+)?(?P<exercise>[a-z -]+)[.!?]?", re.I)

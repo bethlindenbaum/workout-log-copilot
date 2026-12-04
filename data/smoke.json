@@ -558,5 +558,165 @@
         "clarify": false
       }
     ]
+  },
+  {
+    "id": "repeat-sets-and-read-only-question",
+    "default_unit": "lb",
+    "turns": [
+      {
+        "message": "I dumbell benched 30 lbs for 10 reps",
+        "expected": [
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 10,
+            "load": 30,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          }
+        ],
+        "clarify": false
+      },
+      {
+        "message": "I actually barbell benched",
+        "expected": [
+          {
+            "exercise": "Barbell bench press",
+            "reps": 10,
+            "load": 30,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          }
+        ],
+        "clarify": false
+      },
+      {
+        "message": "change it back to dumbell bench",
+        "expected": [
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 10,
+            "load": 30,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          }
+        ],
+        "clarify": false
+      },
+      {
+        "message": "I did another set of the same",
+        "expected": [
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 10,
+            "load": 30,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          },
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 10,
+            "load": 30,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          }
+        ],
+        "clarify": false
+      },
+      {
+        "message": "add another set",
+        "expected": [
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 10,
+            "load": 30,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          },
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 10,
+            "load": 30,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          },
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 10,
+            "load": 30,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          }
+        ],
+        "clarify": false
+      },
+      {
+        "message": "what other types of sets are tehre",
+        "expected": [
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 10,
+            "load": 30,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          },
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 10,
+            "load": 30,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          },
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 10,
+            "load": 30,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          }
+        ],
+        "clarify": false
+      },
+      {
+        "message": "no tell me what other types of sets there are",
+        "expected": [
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 10,
+            "load": 30,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          },
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 10,
+            "load": 30,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          },
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 10,
+            "load": 30,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          }
+        ],
+        "clarify": false
+      }
+    ]
   }
 ]

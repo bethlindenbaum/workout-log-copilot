@@ -19,6 +19,25 @@ REPS_REPLY = re.compile(r"(\d+)(?: reps?)?", re.I)
 UNIT_QUESTION = re.compile(r"(?:what(?: is|'s) (?:the )?unit|which unit)\b")
 
 
+SET_TYPES_QUESTION = re.compile(r"\b(?:(?:what|which)\b.*|tell me\b.*)\b(?:types|kinds) of sets?\b")
+INFORMATIONAL = re.compile(r"^(?:(?:no|actually)[, ]+)?(?:what|which|why|how|tell me)\b")
+REPEAT_SET = re.compile(
+    r"(?:i did |add |log |do )?(?:another|one more) set(?: (?:of the same|like that|with the same weight))?"
+)
+
+
+def repeat_last_set(sets):
+    if not sets:
+        return sets, "What exercise, weight, and reps should I log for the first set?", None
+    last = sets[-1]
+    action = {"action": "add_sets", "sets": [{
+        "exercise": last.exercise, "load": last.load, "unit": last.unit, "reps": last.reps,
+        "set_type": last.set_type,
+    }]}
+    updated, reply = apply_action(sets, action)
+    return updated, reply, None
+
+
 def partial_entry(text, sets, default_unit, pending):
     """Collect the missing fields for a recognized exercise one turn at a time."""
     if entry := EXERCISE_ONLY.fullmatch(text):
@@ -67,6 +86,10 @@ def log_turn(message, sets, default_unit, pending=None, **parser_options):
         ), None
     if CANCEL_QUESTION.fullmatch(text):
         return sets, "Okay, I’ll drop that question. Tell me what you’d like to do next.", None
+    if SET_TYPES_QUESTION.search(text):
+        return sets, "The app supports two set types: Warm-up for lighter preparation sets, and Working for the sets you want counted in Progress.", pending
+    if REPEAT_SET.fullmatch(text):
+        return repeat_last_set(sets)
     if UNIT_QUESTION.match(text):
         preference = f"Your default is {default_unit}." if default_unit else "Your default is set to Ask me."
         return sets, f"You can log the weight in lb or kg. {preference} For dumbbell bench, enter the weight per dumbbell.", pending
@@ -82,6 +105,8 @@ def log_turn(message, sets, default_unit, pending=None, **parser_options):
         if normalize_exercise(denial["exercise"]) in EXERCISES:
             return sets, "Got it. What did you do instead? If there’s a set you want me to remove, tell me which one.", None
     action = parse(message, sets, default_unit, pending, **parser_options)
+    if INFORMATIONAL.match(text) and action.get("action") != "reply":
+        return sets, "I can explain how to log a set, change an entry, or view your progress. What would you like to know?", pending
     try:
         updated, reply = apply_action(sets, action)
     except (ValueError, TypeError, KeyError, AttributeError) as exc:
@@ -145,9 +170,11 @@ def conversational_reply(message, before, after, confirmed_reply, recent_chat=()
         mentioned_values = {f"{float(number):g}" for number in re.findall(r"\d+(?:\.\d+)?", generated)}
         added = changes[0]["before"] is None
         describes_add = re.search(r"\b(?:added|logged|recorded)\b", generated, re.I)
-        if (added and not describes_add) or not expected_values.issubset(mentioned_values):
+        is_dumbbell = "dumbbell" in row["exercise"].casefold()
+        wrong_load_wording = not is_dumbbell and "per dumbbell" in generated.casefold()
+        if wrong_load_wording or (added and not describes_add) or not expected_values.issubset(mentioned_values):
             load = "bodyweight" if row["unit"] == "bodyweight" else f"{row['load']:g} {row['unit']}"
-            if "dumbbell" in row["exercise"].casefold() and row["unit"] != "bodyweight":
+            if is_dumbbell and row["unit"] != "bodyweight":
                 load += " per dumbbell"
             if added:
                 return f"Got it. I logged {row['exercise']} for {row['reps']} reps at {load}."
