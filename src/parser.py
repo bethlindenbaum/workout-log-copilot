@@ -226,6 +226,8 @@ def baseline(message, sets, default_unit, pending=None):
         if not unit:
             return clarify("What unit should I use for that load, lb or kg?")
         raw_note = data["note"]
+        if raw_note.strip() in {"'", '"', "’", "”"}:
+            raw_note = ""
         if raw_note and not re.match(r"[\s.,(]", raw_note):
             return clarify("I couldn't separate the load, reps, and notes. Could you rephrase?")
         note = raw_note.strip(" .,-")
@@ -344,10 +346,13 @@ def parse(message, sets, default_unit, pending=None, mode="baseline", use_histor
         return action
     if pending and resolved != message.strip() and REMOVE.fullmatch(resolved):
         return baseline(resolved, context, unit)
-    # A complete, recognized lifting note needs no model inference.
-    if entry := LOAD_FOR_REPS.fullmatch(resolved):
-        if entry["unit"] and normalize_exercise(entry["exercise"]) in EXERCISES:
-            return baseline(resolved, context, unit)
+    # Read explicit load and rep fields before asking the model to infer them.
+    for pattern in (WEIGHTED, REPS_AT_LOAD, LOAD_FOR_REPS):
+        entry = pattern.fullmatch(resolved)
+        if entry and entry["unit"] and normalize_exercise(entry["exercise"]) in EXERCISES:
+            action = baseline(resolved, context, unit)
+            if action["action"] == "add_sets":
+                return action
     if pending and resolved != message.strip():
         if missing_load(pending.partition("\n")[0]):
             return baseline(message, context, default_unit, pending)

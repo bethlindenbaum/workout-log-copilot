@@ -3,7 +3,7 @@ from dataclasses import asdict
 import json
 import re
 
-from src.parser import LOAD_REPLY, complete_chat, missing_load, normalize_unit, parse, resolve_followup
+from src.parser import LOAD_REPLY, NUMBER, UNIT, complete_chat, missing_load, normalize_unit, parse, resolve_followup
 from src.workout import EXERCISES, apply_action, normalize_exercise
 
 EDIT_HELP = re.compile(r"^(?:how(?:dy| do| can| should| would)?|where can|can) i\b.*\b(?:change|edit|correct|update|fix|undo)\b")
@@ -14,6 +14,11 @@ DENIAL = re.compile(r"i (?:didn['’]?t|did not|never) (?:do )?(?P<exercise>[a-z
 
 
 EXERCISE_ONLY = re.compile(r"(?:i (?:did |got )?)?(?P<exercise>[a-z -]{1,80})", re.I)
+EXERCISE_WITH_LOAD = re.compile(
+    rf"(?:i (?:did |got )?)?(?P<exercise>[a-z -]{{1,80}}?)\s+(?:at\s+)?"
+    rf"(?P<load>{NUMBER})\s*(?P<unit>{UNIT}|kilograms?)?",
+    re.I,
+)
 PARTIAL_SET = re.compile(r"(?P<exercise>[a-z -]{1,80})(?: @ (?:(?P<load>\d+(?:\.\d+)?)|\?)(?: (?P<unit>lb|kg))?)?", re.I)
 REPS_REPLY = re.compile(r"(\d+)(?: reps?)?", re.I)
 UNIT_QUESTION = re.compile(r"(?:what(?: is|'s) (?:the )?unit|which unit)\b")
@@ -40,6 +45,14 @@ def repeat_last_set(sets):
 
 def partial_entry(text, sets, default_unit, pending):
     """Collect the missing fields for a recognized exercise one turn at a time."""
+    if entry := EXERCISE_WITH_LOAD.fullmatch(text):
+        exercise = normalize_exercise(entry["exercise"])
+        if exercise in EXERCISES:
+            load = entry["load"]
+            unit = normalize_unit(entry["unit"], default_unit)
+            if unit:
+                return sets, f"{load} {unit}. How many reps?", f"{exercise} @ {load} {unit}"
+            return sets, f"Was that {load} lb or kg?", f"{exercise} @ {load}"
     if entry := EXERCISE_ONLY.fullmatch(text):
         exercise = normalize_exercise(entry["exercise"])
         if exercise in EXERCISES:

@@ -718,5 +718,57 @@
         "clarify": false
       }
     ]
+  },
+  {
+    "id": "already-supplied-load-unit",
+    "default_unit": null,
+    "turns": [
+      {
+        "message": "I benched 30 lbs",
+        "expected": [],
+        "clarify": true
+      },
+      {
+        "message": "lbs",
+        "expected": [],
+        "clarify": true
+      },
+      {
+        "message": "DB bench 30 lb x 10'",
+        "expected": [
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 10,
+            "load": 30,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          }
+        ],
+        "clarify": false
+      },
+      {
+        "message": "DB bench 30 lb x 10",
+        "expected": [
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 10,
+            "load": 30,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          },
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 10,
+            "load": 30,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          }
+        ],
+        "clarify": false
+      }
+    ]
   }
 ]
