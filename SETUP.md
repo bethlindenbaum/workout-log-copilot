@@ -27,7 +27,7 @@ export COPILOT_MODEL='your-provider-model-id'
 export COPILOT_API_KEY='your-key'
 ```
 
-The server must support the OpenAI-compatible `POST /chat/completions` interface. Use the base URL up to and including its version prefix, when applicable. Omit the key for a local endpoint that does not require authentication. The parser selector appears after restart. Only the current message, unresolved message, unit preference, and active workout sets are sent to a configured endpoint. Keep credentials out of Git.
+The server must support the OpenAI-compatible `POST /chat/completions` interface. Use the base URL up to and including its version prefix, when applicable. Omit the key for a local endpoint that does not require authentication. The parser selector appears after restart. The current message, up to six recent chat messages, unresolved message, unit preference, and active workout sets are sent to a configured endpoint. Keep credentials out of Git.
 
 The evaluation runner’s optional `--json-mode` requests JSON object mode. Use it only with a server that supports that option.
 

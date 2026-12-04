@@ -117,11 +117,12 @@ def apply_action(sets, action):
     if not isinstance(action, dict):
         raise ValueError("The parser must return a structured action.")
     operation = action.get("action")
-    if operation == "ask_clarification":
-        question = action.get("question")
-        if not isinstance(question, str) or not question.strip() or len(question) > 300:
-            raise ValueError("The clarification question is invalid.")
-        return sets, question
+    if operation in ("ask_clarification", "reply"):
+        field = "question" if operation == "ask_clarification" else "message"
+        reply = action.get(field)
+        if not isinstance(reply, str) or not reply.strip() or len(reply) > 300:
+            raise ValueError("The conversation reply is invalid.")
+        return sets, reply
     if operation == "add_sets":
         rows = action.get("sets")
         if not isinstance(rows, list) or not 1 <= len(rows) <= 50:

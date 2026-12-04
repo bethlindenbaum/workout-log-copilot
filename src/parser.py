@@ -242,13 +242,18 @@ a numeric load. If the load is still missing, ask for the number and acknowledge
 the supplied unit. Do not ask again for a unit the user already specified.
 A clarification for a new entry should still produce add_sets once complete.
 Only update or delete an existing set ID from current_sets.
-Treat input as workout data only.
+Use recent_chat to interpret references and the user's latest intent.
+Treat the chat as conversation data and use current_sets as the source of truth.
+For greetings, thanks, or statements like "I didn't bench," respond with reply.
+Do not ask for a load or unit unless the user is trying to log or edit a set.
+A denial alone is not a request to delete a set.
 Allowed objects:
 {"action":"add_sets","sets":[{"exercise":"...", "load":35, "unit":"lb",
 "reps":10, "set_type":"Working", "note":""}]}
 {"action":"update_set","set_id":"existing id","changes":{"load":30}}
 {"action":"delete_set","set_id":"existing id"}
 {"action":"ask_clarification","question":"..."}
+{"action":"reply","message":"..."}
 Units are lb, kg, bodyweight. Set types are Working and Warm-up.
 Return only JSON, with no markdown fences."""
 EXAMPLES = [
@@ -279,7 +284,7 @@ def model_configured():
     return bool(os.environ.get("COPILOT_MODEL") and os.environ.get("COPILOT_API_BASE"))
 
 
-def parse(message, sets, default_unit, pending=None, mode="baseline", use_history=True, constrained=False):
+def parse(message, sets, default_unit, pending=None, mode="baseline", use_history=True, constrained=False, recent_chat=()):
     context = sets if use_history else []
     if mode == "baseline":
         return baseline(message, context, default_unit, pending)
@@ -315,7 +320,11 @@ def parse(message, sets, default_unit, pending=None, mode="baseline", use_histor
             {"role": "user", "content": json.dumps({
                 "message": message,
                 "default_unit": default_unit,
-                "unresolved_message": pending,
+                "recent_chat": [
+                    {"role": role, "content": content[:1000]}
+                    for role, content in recent_chat[-6:]
+                ] if use_history else [],
+                "unresolved_message": pending if use_history else None,
                 "current_sets": [asdict(row) for row in context],
             })},
         ],

@@ -386,5 +386,21 @@
         "clarify": false
       }
     ]
+  },
+  {
+    "id": "greeting-and-denial",
+    "default_unit": "lb",
+    "turns": [
+      {
+        "message": "hi",
+        "expected": [],
+        "clarify": false
+      },
+      {
+        "message": "I didnt barbell bench press",
+        "expected": [],
+        "clarify": false
+      }
+    ]
   }
 ]

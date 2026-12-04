@@ -1,6 +1,6 @@
 # Application and Evaluation
 
-The UI calls `log_turn` in `src/service.py` with the message, active sets, unit preference, and unresolved context. `src/parser.py` returns a proposed add, update, delete, or clarification action. `src/workout.py` validates that action and returns a new draft. Updates target stable set IDs and preserve unspecified fields. Manual edits use the same validator. Saved sessions move into SQLite through `src/storage.py`.
+The UI calls `log_turn` in `src/service.py` with the message, active sets, unit preference, unresolved context, and up to six previous chat messages. The parser sends those turns in a role-labeled `recent_chat` field in the JSON request alongside `current_sets`. `src/parser.py` returns a proposed add, update, delete, clarification, or conversational reply action. `src/workout.py` validates that action and returns a new draft. Updates target stable set IDs and preserve unspecified fields. Manual edits use the same validator. Saved sessions move into SQLite through `src/storage.py`.
 
 The Progress tab groups exercises by their normalized names, excludes warm-ups from the progression series, and converts loaded lifts before finding the heaviest working set. Bodyweight sessions chart the highest rep count. Rep counts remain visible for weighted sets so the same load can be interpreted in context.
 

@@ -17,14 +17,19 @@ def evaluate(cases, **options):
     failures = []
     for case in cases:
         sets, pending = [], None
+        recent_chat = []
         for turn in case["turns"]:
             total += 1
             start = perf_counter()
             error = None
             try:
-                sets, _, pending = log_turn(turn["message"], sets, case["default_unit"], pending, **options)
+                sets, reply, pending = log_turn(
+                    turn["message"], sets, case["default_unit"], pending,
+                    recent_chat=recent_chat, **options,
+                )
             except ValueError as exc:
-                error = str(exc)
+                error = reply = str(exc)
+            recent_chat = [*recent_chat[-4:], ("user", turn["message"]), ("assistant", reply)]
             timings.append(1000 * (perf_counter() - start))
             expected = turn["expected"]
             actual = [{key: value for key, value in asdict(row).items() if key in FIELDS} for row in sets]

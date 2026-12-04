@@ -123,7 +123,10 @@ def log_view():
         if message := st.chat_input("Describe your sets or make a correction", max_chars=1000):
             state.messages.append(("user", message))
             try:
-                updated, response, pending = log_turn(message, state.sets, default_unit, state.pending, mode=mode)
+                updated, response, pending = log_turn(
+                    message, state.sets, default_unit, state.pending,
+                    mode=mode, recent_chat=state.messages[-7:-1],
+                )
                 remember(updated)
                 state.pending = pending
             except ValueError as exc:
