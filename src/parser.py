@@ -40,6 +40,11 @@ EXERCISE_CORRECTION = re.compile(
     r"(?P<exercise>[^.!?]+)[.!?]?",
     re.I,
 )
+IMPLICIT_EXERCISE_CORRECTION = re.compile(
+    r"(?:no|actually)[, ]+I\s+(?:did\s+)?(?P<exercise>[a-z -]+)[.!?]?",
+    re.I,
+)
+REMOVE_EXERCISE = re.compile(r"(?:remove|delete)\s+(?:the\s+)?(?P<exercise>[a-z -]+)[.!?]?", re.I)
 REMOVE = re.compile(r"(?:undo|delete|remove)\s+(?:the\s+)?(last set|set\s+\d+)[.!]?", re.I)
 
 
@@ -94,6 +99,10 @@ def resolve_followup(message, pending, default_unit):
         if correction := EXERCISE_CORRECTION.fullmatch(pending):
             start, end = correction.span("target")
             return f"{pending[:start]}{answer}{pending[end:]}", default_unit
+        if correction := IMPLICIT_EXERCISE_CORRECTION.fullmatch(pending):
+            return f"change {answer} to {correction['exercise']}", default_unit
+        if REMOVE_EXERCISE.fullmatch(pending):
+            return f"remove {answer}", default_unit
         return re.sub(r"\bthat\b", answer, pending, count=1, flags=re.I), default_unit
 
     if answer.casefold() in {"db", "dumbbell", "dumbell"}:
@@ -143,13 +152,14 @@ def resolve_followup(message, pending, default_unit):
 
 def exercise_correction(message, sets):
     """Recognize a clear exercise-only correction without touching other fields."""
-    match = EXERCISE_CORRECTION.fullmatch(message)
+    message = message.rstrip("\\").rstrip()
+    match = EXERCISE_CORRECTION.fullmatch(message) or IMPLICIT_EXERCISE_CORRECTION.fullmatch(message)
     if not match:
         return None
     exercise = normalize_exercise(match["exercise"])
     if exercise not in EXERCISES:
         return None
-    target = match["target"].lower().removeprefix("the ")
+    target = (match.groupdict().get("target") or "that").lower().removeprefix("the ")
     target = pick_target("that" if target == "it" else target, sets)
     if target is None:
         question = "Which set should I rename? Reply with its number, for example “set 2”."
@@ -159,9 +169,24 @@ def exercise_correction(message, sets):
     return {"action": "update_set", "set_id": target.id, "changes": {"exercise": exercise}}
 
 
+def remove_exercise(message, sets):
+    match = REMOVE_EXERCISE.fullmatch(message)
+    if not match:
+        return None
+    exercise = normalize_exercise(match["exercise"])
+    if exercise not in EXERCISES:
+        return None
+    matches = [row for row in sets if row.exercise == exercise]
+    if len(matches) == 1:
+        return {"action": "delete_set", "set_id": matches[0].id}
+    if matches:
+        return clarify("Which set should I remove? Reply with its number.")
+    return {"action": "reply", "message": f"There’s no {exercise} set in this workout."}
+
+
 def baseline(message, sets, default_unit, pending=None):
     message, default_unit = resolve_followup(message, pending, default_unit)
-    if action := exercise_correction(message, sets):
+    if action := (exercise_correction(message, sets) or remove_exercise(message, sets)):
         return action
     if missing_load(message.partition("\n")[0]):
         if default_unit:
@@ -289,8 +314,10 @@ def parse(message, sets, default_unit, pending=None, mode="baseline", use_histor
     if mode == "baseline":
         return baseline(message, context, default_unit, pending)
     resolved, unit = resolve_followup(message, pending, default_unit)
-    if action := exercise_correction(resolved, context):
+    if action := (exercise_correction(resolved, context) or remove_exercise(resolved, context)):
         return action
+    if pending and resolved != message.strip() and REMOVE.fullmatch(resolved):
+        return baseline(resolved, context, unit)
     # A complete, recognized lifting note needs no model inference.
     if entry := LOAD_FOR_REPS.fullmatch(resolved):
         if entry["unit"] and normalize_exercise(entry["exercise"]) in EXERCISES:

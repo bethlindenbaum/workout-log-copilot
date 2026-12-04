@@ -402,5 +402,106 @@
         "clarify": false
       }
     ]
+  },
+  {
+    "id": "conversational-corrections-and-help",
+    "default_unit": "lb",
+    "turns": [
+      {
+        "message": "I benched 30 lbs for 10 reps",
+        "expected": [
+          {
+            "exercise": "Barbell bench press",
+            "reps": 10,
+            "load": 30,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          }
+        ],
+        "clarify": false
+      },
+      {
+        "message": "no I dumbell benched",
+        "expected": [
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 10,
+            "load": 30,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          }
+        ],
+        "clarify": false
+      },
+      {
+        "message": "no I dumbbell benched",
+        "expected": [
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 10,
+            "load": 30,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          }
+        ],
+        "clarify": false
+      },
+      {
+        "message": "change it to barbell bench",
+        "expected": [
+          {
+            "exercise": "Barbell bench press",
+            "reps": 10,
+            "load": 30,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          }
+        ],
+        "clarify": false
+      },
+      {
+        "message": "I didnt bench",
+        "expected": [
+          {
+            "exercise": "Barbell bench press",
+            "reps": 10,
+            "load": 30,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          }
+        ],
+        "clarify": false
+      },
+      {
+        "message": "remove the barbell bench press",
+        "expected": [],
+        "clarify": false
+      },
+      {
+        "message": "howdy I change a workout after ive told you",
+        "expected": [],
+        "clarify": false
+      },
+      {
+        "message": "lbs",
+        "expected": [],
+        "clarify": false
+      },
+      {
+        "message": "back squat x 5",
+        "expected": [],
+        "clarify": true
+      },
+      {
+        "message": "stop asking me that",
+        "expected": [],
+        "clarify": false
+      }
+    ]
   }
 ]
