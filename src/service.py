@@ -3,7 +3,7 @@ from dataclasses import asdict
 import json
 import re
 
-from src.parser import complete_chat, parse, resolve_followup
+from src.parser import LOAD_REPLY, complete_chat, missing_load, normalize_unit, parse, resolve_followup
 from src.workout import EXERCISES, apply_action, normalize_exercise
 
 EDIT_HELP = re.compile(r"^(?:how(?:dy| do| can| should| would)?|where can|can) i\b.*\b(?:change|edit|correct|update|fix|undo)\b")
@@ -11,6 +11,49 @@ CANCEL_QUESTION = re.compile(r"(?:stop asking(?: me)?(?: (?:that|this|about it))
 STANDALONE_UNIT = re.compile(r"lbs?|pounds?|kgs?|kilograms?|none")
 
 DENIAL = re.compile(r"i (?:didn['’]?t|did not|never) (?:do )?(?P<exercise>[a-z -]{1,80})")
+
+
+EXERCISE_ONLY = re.compile(r"(?:i (?:did |got )?)?(?P<exercise>[a-z -]{1,80})", re.I)
+PARTIAL_SET = re.compile(r"(?P<exercise>[a-z -]{1,80})(?: @ (?:(?P<load>\d+(?:\.\d+)?)|\?)(?: (?P<unit>lb|kg))?)?", re.I)
+REPS_REPLY = re.compile(r"(\d+)(?: reps?)?", re.I)
+UNIT_QUESTION = re.compile(r"(?:what(?: is|'s) (?:the )?unit|which unit)\b")
+
+
+def partial_entry(text, sets, default_unit, pending):
+    """Collect the missing fields for a recognized exercise one turn at a time."""
+    if entry := EXERCISE_ONLY.fullmatch(text):
+        exercise = normalize_exercise(entry["exercise"])
+        if exercise in EXERCISES:
+            return sets, f"How much did you lift for {exercise}, and how many reps?", exercise
+
+    draft = PARTIAL_SET.fullmatch(pending or "")
+    if not draft or draft["exercise"] not in EXERCISES:
+        return None
+
+    exercise = draft["exercise"]
+    load = draft["load"]
+    unit = draft["unit"]
+    if STANDALONE_UNIT.fullmatch(text) and text != "none":
+        unit = normalize_unit(text, default_unit)
+        if load is None:
+            return sets, f"Got it, {unit}. What weight and how many reps?", f"{exercise} @ ? {unit}"
+    elif load is not None and (reps := REPS_REPLY.fullmatch(text)):
+        if unit:
+            action = {"action": "add_sets", "sets": [{
+                "exercise": exercise, "load": float(load), "unit": unit, "reps": int(reps[1]),
+            }]}
+            updated, reply = apply_action(sets, action)
+            return updated, reply, None
+        return sets, "Is that weight in lb or kg?", pending
+    elif weight := LOAD_REPLY.fullmatch(text):
+        load = weight["load"]
+        unit = normalize_unit(weight["unit"], unit or default_unit)
+    else:
+        return None
+
+    if unit:
+        return sets, f"{load} {unit}. How many reps?", f"{exercise} @ {load} {unit}"
+    return sets, f"Was that {load} lb or kg?", f"{exercise} @ {load}"
 
 
 def log_turn(message, sets, default_unit, pending=None, **parser_options):
@@ -24,13 +67,20 @@ def log_turn(message, sets, default_unit, pending=None, **parser_options):
         ), None
     if CANCEL_QUESTION.fullmatch(text):
         return sets, "Okay, I’ll drop that question. Tell me what you’d like to do next.", None
+    if UNIT_QUESTION.match(text):
+        preference = f"Your default is {default_unit}." if default_unit else "Your default is set to Ask me."
+        return sets, f"You can log the weight in lb or kg. {preference} For dumbbell bench, enter the weight per dumbbell.", pending
+    if text in {"what", "bro what", "what d you mean", "what do you mean", "what do you mean by that", "can you hold a conversation"}:
+        if pending:
+            return sets, "I was trying to finish your last entry. You can give me the missing detail, resend the full set, or say “cancel.”", pending
+        return sets, "I’m here. Tell me what you lifted, ask how to log it, or ask me to edit a set.", None
+    if result := partial_entry(text, sets, default_unit, pending):
+        return result
     if not pending and STANDALONE_UNIT.fullmatch(text):
         return sets, "There’s no open question. Send an exercise, weight, and reps when you’re ready to log a set.", None
     if denial := DENIAL.fullmatch(text):
         if normalize_exercise(denial["exercise"]) in EXERCISES:
             return sets, "Got it. What did you do instead? If there’s a set you want me to remove, tell me which one.", None
-    if pending and text in {"what do you mean", "what do you mean by that"}:
-        return sets, "I’m still working from your previous entry. You can answer with the missing detail or send the full set again, like “DB bench 40 lb x 10”.", pending
     action = parse(message, sets, default_unit, pending, **parser_options)
     try:
         updated, reply = apply_action(sets, action)
@@ -38,6 +88,8 @@ def log_turn(message, sets, default_unit, pending=None, **parser_options):
         raise ValueError("I couldn't apply that entry. Check the exercise, load, unit, and reps.") from exc
     unresolved = pending if action["action"] == "reply" else None
     if action["action"] == "ask_clarification":
+        if pending and STANDALONE_UNIT.fullmatch(text) and not missing_load(pending.partition("\n")[0]):
+            return sets, "I have the unit. Please send the full set, like “DB bench 30 lb x 10,” so I can log it accurately.", None
         unresolved, _ = resolve_followup(message, pending, default_unit)
 
     return updated, reply, unresolved

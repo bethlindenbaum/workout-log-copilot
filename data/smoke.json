@@ -503,5 +503,60 @@
         "clarify": false
       }
     ]
+  },
+  {
+    "id": "collect-partial-set-with-chat-interruption",
+    "default_unit": null,
+    "turns": [
+      {
+        "message": "what d you mean",
+        "expected": [],
+        "clarify": false
+      },
+      {
+        "message": "I dumbell benched",
+        "expected": [],
+        "clarify": true
+      },
+      {
+        "message": "bro what",
+        "expected": [],
+        "clarify": true
+      },
+      {
+        "message": "what is the unit for dumbbell bench?",
+        "expected": [],
+        "clarify": true
+      },
+      {
+        "message": "30",
+        "expected": [],
+        "clarify": true
+      },
+      {
+        "message": "lb",
+        "expected": [],
+        "clarify": true
+      },
+      {
+        "message": "lb",
+        "expected": [],
+        "clarify": true
+      },
+      {
+        "message": "10 reps",
+        "expected": [
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 10,
+            "load": 30,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          }
+        ],
+        "clarify": false
+      }
+    ]
   }
 ]
