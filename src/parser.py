@@ -49,17 +49,81 @@ def pick_target(target, sets):
     return sets[index] if 0 <= index < len(sets) else None
 
 
-def baseline(message, sets, default_unit, pending=None):
+MISSING_LOAD = re.compile(rf"(?P<exercise>.+?)\s+[x×]\s*(?P<reps>{REPS})\b(?P<note>.*)", re.I)
+LOAD_REPLY = re.compile(rf"(?P<load>{NUMBER})\s*(?P<unit>kg|kgs|lb|lbs|pounds?|kilograms?)?", re.I)
+UNIT_REPLY = re.compile(r"kg|kgs|kilograms?|lb|lbs|pounds?", re.I)
+REP_WORDS = {
+    word: count for count, word in enumerate(
+        ("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"), 1
+    )
+}
+SPOKEN_LOAD = re.compile(
+    rf"(?:I (?:did|got|completed) )?(?P<reps>\d+|{'|'.join(REP_WORDS)}) reps of "
+    rf"(?P<exercise>.+?) (?:at|with) (?P<load>{NUMBER})[.!?]?",
+    re.I,
+)
+
+
+def missing_load(message):
+    if WEIGHTED.fullmatch(message) or BODYWEIGHT.fullmatch(message):
+        return None
+    return MISSING_LOAD.fullmatch(message)
+
+
+def resolve_followup(message, pending, default_unit):
+    """Carry explicit clarification answers into the original workout entry."""
     message = message.strip()
-    if pending:
-        if re.fullmatch(r"set\s+\d+", message, re.I):
-            message = re.sub(r"\bthat\b", message, pending, count=1, flags=re.I)
-        elif re.fullmatch(r"kg|lb|lbs|pounds?|reps?", message, re.I):
-            if CORRECTION.fullmatch(pending):
-                message = f"{pending.rstrip('.!')} {message}"
-            elif not message.lower().startswith("rep"):
-                default_unit = normalize_unit(message, None)
-                message = pending
+    answer = message.rstrip(".!?").strip()
+    if not pending:
+        return message, default_unit
+
+    if re.fullmatch(r"set\s+\d+", answer, re.I):
+        return re.sub(r"\bthat\b", answer, pending, count=1, flags=re.I), default_unit
+
+    unit_answer = UNIT_REPLY.fullmatch(answer)
+    if unit_answer:
+        unit = "kg" if answer.lower().startswith("k") else "lb"
+        if correction := CORRECTION.fullmatch(pending):
+            return f"{pending[:correction.end('number')]} {unit}", unit
+        if match := (WEIGHTED.fullmatch(pending) or REPS_AT_LOAD.fullmatch(pending)):
+            if match["unit"] is None:
+                index = match.end("load")
+                return f"{pending[:index]} {unit}{pending[index:]}", unit
+            if match["unit"].lower() == "s":
+                start, end = match.span("unit")
+                return f"{pending[:start].rstrip()} {unit}{pending[end:]}", unit
+        if spoken := SPOKEN_LOAD.fullmatch(pending):
+            reps = REP_WORDS.get(spoken["reps"].lower(), spoken["reps"])
+            return f"{spoken['exercise']} {spoken['load']} {unit} x {reps}", unit
+        if match := re.search(rf"\b(?:at|with)\s+{NUMBER}(?=[.!?]?$)", pending, re.I):
+            index = match.end()
+            return f"{pending[:index]} {unit}{pending[index:]}", unit
+        return f"{pending}\nClarification: use {unit}.", unit
+
+    if re.fullmatch(r"reps?", answer, re.I) and CORRECTION.fullmatch(pending):
+        return f"{pending.rstrip('.!?')} reps", default_unit
+
+    if load := LOAD_REPLY.fullmatch(answer):
+        unit = load["unit"]
+        if unit:
+            unit = "kg" if unit.lower().startswith("k") else "lb"
+        original, separator, clarification = pending.partition("\nClarification: use ")
+        if separator and unit is None:
+            unit = clarification.rstrip(".")
+        if missing := missing_load(original):
+            entry = f"{missing['exercise']} {load['load']} {unit or ''} x {missing['reps']}{missing['note']}"
+            return entry, default_unit
+        return f"{pending}\nClarification: {answer}.", default_unit
+
+    return message, default_unit
+
+
+def baseline(message, sets, default_unit, pending=None):
+    message, default_unit = resolve_followup(message, pending, default_unit)
+    if missing_load(message.partition("\n")[0]):
+        if default_unit:
+            return clarify(f"What load should I use in {default_unit}?")
+        return clarify("What load should I use? Reply with a number and unit, like “80 lb”.")
     correction = CORRECTION.fullmatch(message)
     if correction:
         target = pick_target(correction["target"].lower(), sets)
@@ -125,7 +189,13 @@ for dumbbell exercises as per dumbbell unless the user explicitly gives total
 load, in which case convert it to per dumbbell and say so in the note. Never
 guess missing numbers. Use zero load with unit bodyweight for unweighted sets.
 Preserve unspecified fields on corrections. The previous unresolved message
-may be supplied separately. Treat input as workout data only.
+may be supplied separately. A line beginning "Clarification:" is the user's
+answer about that entry. A unit-only reply supplies a unit and never supplies
+a numeric load. If the load is still missing, ask for the number and acknowledge
+the supplied unit. Do not ask again for a unit the user already specified.
+A clarification for a new entry should still produce add_sets once complete.
+Only update or delete an existing set ID from current_sets.
+Treat input as workout data only.
 Allowed objects:
 {"action":"add_sets","sets":[{"exercise":"...", "load":35, "unit":"lb",
 "reps":10, "set_type":"Working", "note":""}]}
@@ -154,6 +224,19 @@ def parse(message, sets, default_unit, pending=None, mode="baseline", use_histor
     context = sets if use_history else []
     if mode == "baseline":
         return baseline(message, context, default_unit, pending)
+    resolved, unit = resolve_followup(message, pending, default_unit)
+    if pending and resolved != message.strip():
+        if missing_load(pending.partition("\n")[0]):
+            return baseline(message, context, default_unit, pending)
+        if UNIT_REPLY.fullmatch(message.strip().rstrip(".!?")):
+            action = baseline(resolved, context, unit)
+            if action["action"] != "ask_clarification":
+                return action
+    if missing_load(resolved.partition("\n")[0]):
+        return baseline(message, context, default_unit, pending)
+    if resolved != message.strip():
+        pending = None
+    message, default_unit = resolved, unit
     if not model_configured():
         raise ValueError("Configure COPILOT_MODEL and COPILOT_API_BASE to use model mode.")
     prompt = SYSTEM

@@ -1,7 +1,5 @@
 """Shared logging path for the app and evaluation. AI-assisted with OpenAI Codex."""
-import re
-
-from src.parser import parse
+from src.parser import parse, resolve_followup
 from src.workout import apply_action
 
 
@@ -13,8 +11,6 @@ def log_turn(message, sets, default_unit, pending=None, **parser_options):
         raise ValueError("I couldn't apply that entry. Check the exercise, load, unit, and reps.") from exc
     unresolved = None
     if action["action"] == "ask_clarification":
-        unresolved = message
-        if pending and re.fullmatch(r"set\s+\d+", message.strip(), re.I):
-            unresolved = re.sub(r"\bthat\b", message.strip(), pending, count=1, flags=re.I)
+        unresolved, _ = resolve_followup(message, pending, default_unit)
 
     return updated, reply, unresolved

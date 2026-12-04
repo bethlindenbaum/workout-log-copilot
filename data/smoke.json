@@ -262,5 +262,35 @@
         "clarify": false
       }
     ]
+  },
+  {
+    "id": "clarify-missing-load-in-stages",
+    "default_unit": null,
+    "turns": [
+      {
+        "message": "back squat x 5",
+        "expected": [],
+        "clarify": true
+      },
+      {
+        "message": "lb",
+        "expected": [],
+        "clarify": true
+      },
+      {
+        "message": "80",
+        "expected": [
+          {
+            "exercise": "Back squat",
+            "reps": 5,
+            "load": 80,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          }
+        ],
+        "clarify": false
+      }
+    ]
   }
 ]
