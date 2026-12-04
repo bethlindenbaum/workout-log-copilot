@@ -8,7 +8,7 @@ import altair as alt
 import streamlit as st
 
 from src.parser import model_configured
-from src.service import log_turn
+from src.service import conversational_reply, log_turn
 from src.storage import load_workouts, progression, save_workout
 from src.workout import SET_TYPES, UNITS, apply_action
 
@@ -123,12 +123,17 @@ def log_view():
         if message := st.chat_input("Describe your sets or make a correction", max_chars=1000):
             state.messages.append(("user", message))
             try:
-                updated, response, pending = log_turn(
-                    message, state.sets, default_unit, state.pending,
-                    mode=mode, recent_chat=state.messages[-7:-1],
-                )
-                remember(updated)
-                state.pending = pending
+                before = state.sets
+                recent_chat = state.messages[-7:-1]
+                with st.spinner("Working on it…"):
+                    updated, response, pending = log_turn(
+                        message, before, default_unit, state.pending,
+                        mode=mode, recent_chat=recent_chat,
+                    )
+                    remember(updated)
+                    state.pending = pending
+                    if mode != "baseline" and updated != before:
+                        response = conversational_reply(message, before, updated, response, recent_chat)
             except ValueError as exc:
                 response = str(exc)
             state.messages.append(("assistant", response))

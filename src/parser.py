@@ -309,6 +309,32 @@ def model_configured():
     return bool(os.environ.get("COPILOT_MODEL") and os.environ.get("COPILOT_API_BASE"))
 
 
+def complete_chat(messages, *, temperature=0, timeout=25, **options):
+    """Return the text content from the configured chat-completions endpoint."""
+    if not model_configured():
+        raise ValueError("Configure COPILOT_MODEL and COPILOT_API_BASE to use model mode.")
+    payload = {
+        "model": os.environ["COPILOT_MODEL"],
+        "temperature": temperature,
+        "messages": messages,
+        **options,
+    }
+    headers = {"Content-Type": "application/json"}
+    if token := os.environ.get("COPILOT_API_KEY"):
+        headers["Authorization"] = f"Bearer {token}"
+    url = os.environ["COPILOT_API_BASE"].rstrip("/") + "/chat/completions"
+    try:
+        request = Request(url, data=json.dumps(payload).encode(), headers=headers, method="POST")
+        with urlopen(request, timeout=timeout) as response:
+            result = json.load(response)
+        content = result["choices"][0]["message"]["content"]
+        if not isinstance(content, str) or not content.strip():
+            raise ValueError("The model returned no text.")
+        return content.strip()
+    except (URLError, TimeoutError, ValueError, TypeError, KeyError, IndexError) as exc:
+        raise ValueError("The model endpoint did not return a usable response. Check the model configuration or try the baseline.") from exc
+
+
 def parse(message, sets, default_unit, pending=None, mode="baseline", use_history=True, constrained=False, recent_chat=()):
     context = sets if use_history else []
     if mode == "baseline":
@@ -334,38 +360,24 @@ def parse(message, sets, default_unit, pending=None, mode="baseline", use_histor
     if resolved != message.strip():
         pending = None
     message, default_unit = resolved, unit
-    if not model_configured():
-        raise ValueError("Configure COPILOT_MODEL and COPILOT_API_BASE to use model mode.")
     prompt = SYSTEM
     if mode == "few-shot":
         prompt += "\nExamples:\n" + json.dumps(EXAMPLES)
-    payload = {
-        "model": os.environ["COPILOT_MODEL"],
-        "temperature": 0,
-        "messages": [
-            {"role": "system", "content": prompt},
-            {"role": "user", "content": json.dumps({
-                "message": message,
-                "default_unit": default_unit,
-                "recent_chat": [
-                    {"role": role, "content": content[:1000]}
-                    for role, content in recent_chat[-6:]
-                ] if use_history else [],
-                "unresolved_message": pending if use_history else None,
-                "current_sets": [asdict(row) for row in context],
-            })},
-        ],
-    }
-    if constrained:
-        payload["response_format"] = {"type": "json_object"}
-    headers = {"Content-Type": "application/json"}
-    if token := os.environ.get("COPILOT_API_KEY"):
-        headers["Authorization"] = f"Bearer {token}"
-    url = os.environ["COPILOT_API_BASE"].rstrip("/") + "/chat/completions"
+    messages = [
+        {"role": "system", "content": prompt},
+        {"role": "user", "content": json.dumps({
+            "message": message,
+            "default_unit": default_unit,
+            "recent_chat": [
+                {"role": role, "content": content[:1000]}
+                for role, content in recent_chat[-6:]
+            ] if use_history else [],
+            "unresolved_message": pending if use_history else None,
+            "current_sets": [asdict(row) for row in context],
+        })},
+    ]
+    options = {"response_format": {"type": "json_object"}} if constrained else {}
     try:
-        request = Request(url, data=json.dumps(payload).encode(), headers=headers, method="POST")
-        with urlopen(request, timeout=25) as response:
-            result = json.load(response)
-        return json.loads(result["choices"][0]["message"]["content"])
-    except (URLError, TimeoutError, ValueError, TypeError, KeyError, IndexError) as exc:
-        raise ValueError("The model endpoint did not return a usable action. Check the model configuration or try the baseline.") from exc
+        return json.loads(complete_chat(messages, **options))
+    except json.JSONDecodeError as exc:
+        raise ValueError("The model returned text I couldn’t apply to your workout. Try rephrasing the entry.") from exc
