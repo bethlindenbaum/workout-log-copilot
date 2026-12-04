@@ -1,12 +1,13 @@
 """Workout data and validated changes. AI-assisted with OpenAI Codex."""
 from dataclasses import asdict, dataclass, replace
+from difflib import SequenceMatcher
 from math import isfinite
 import re
 from uuid import uuid4
 
 EXERCISES = {
     "Dumbbell bench press": ("db bench", "db benched", "db bench press", "dumbbell bench", "dumbbell benched"),
-    "Barbell bench press": ("barbell bench", "bench press", "bench", "benched"),
+    "Barbell bench press": ("barbell bench", "barbell benched", "bench press", "bench", "benched"),
     "Incline dumbbell press": ("incline db", "db incline", "incline db press"),
     "Dumbbell shoulder press": ("db shoulder press", "db ohp"),
     "Overhead press": ("ohp", "barbell shoulder press"),
@@ -31,6 +32,13 @@ EXERCISES = {
     "Push-up": ("push up", "pushup", "pushups", "push ups", "push-ups"),
     "Dip": ("dips",),
 }
+EXERCISE_NAMES = {
+    name: canonical
+    for canonical, aliases in EXERCISES.items()
+    for name in (canonical.casefold(), *aliases)
+}
+EXERCISE_WORDS = {word for name in EXERCISE_NAMES for word in name.split()}
+
 UNITS = ("lb", "kg", "bodyweight")
 SET_TYPES = ("Working", "Warm-up")
 
@@ -41,9 +49,33 @@ def normalize_exercise(name):
     if not cleaned or len(cleaned) > 80:
         raise ValueError("Enter an exercise name between 1 and 80 characters.")
     lookup = re.sub(r"\bdumbell\b", "dumbbell", cleaned.casefold())
-    for canonical, aliases in EXERCISES.items():
-        if lookup in (canonical.casefold(), *aliases):
-            return canonical
+    if lookup in EXERCISE_NAMES:
+        return EXERCISE_NAMES[lookup]
+
+    words = lookup.split()
+    candidates = {}
+    for alias, canonical in EXERCISE_NAMES.items():
+        alias_words = alias.split()
+        if len(words) != len(alias_words):
+            continue
+        differences = [(word, expected) for word, expected in zip(words, alias_words) if word != expected]
+        if len(differences) != 1:
+            continue
+        word, expected = differences[0]
+        if word in EXERCISE_WORDS or min(len(word), len(expected)) < 4:
+            continue
+        if not word.isalpha() or not expected.isalpha():
+            continue
+        similarity = SequenceMatcher(None, word, expected).ratio()
+        if similarity < 0.70:
+            continue
+        score = SequenceMatcher(None, lookup, alias).ratio()
+        if score >= 0.82:
+            candidates[canonical] = max(score, candidates.get(canonical, 0))
+
+    ranked = sorted(candidates.items(), key=lambda candidate: candidate[1], reverse=True)
+    if ranked and (len(ranked) == 1 or ranked[0][1] - ranked[1][1] >= 0.08):
+        return ranked[0][0]
     return cleaned.capitalize()
 
 
