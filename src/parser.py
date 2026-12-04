@@ -6,6 +6,8 @@ import re
 from urllib.error import URLError
 from urllib.request import Request, urlopen
 
+from src.workout import EXERCISES, normalize_exercise
+
 NUMBER = r"\d+(?:\.\d+)?"
 UNIT = r"kg|kgs|lb|lbs|pounds?|s"
 REPS = r"\d+(?:\s*/\s*\d+)*"
@@ -15,6 +17,11 @@ WEIGHTED = re.compile(
 )
 REPS_AT_LOAD = re.compile(
     rf"(?P<exercise>.+?)\s+(?P<reps>{REPS})\s*@\s*(?P<load>{NUMBER})\s*(?P<unit>{UNIT})?\b(?P<note>.*)",
+    re.I,
+)
+LOAD_FOR_REPS = re.compile(
+    rf"(?:I (?:did |got )?)?(?P<exercise>.+?)\s+(?P<load>{NUMBER})\s*"
+    rf"(?P<unit>kilograms?|pounds?|kgs?|lbs?)?\s+for\s+(?P<reps>{REPS})\s+reps?\b(?P<note>.*)",
     re.I,
 )
 BODYWEIGHT = re.compile(
@@ -37,7 +44,7 @@ def clarify(question):
 def normalize_unit(unit, default):
     if not unit or unit.lower() == "s":
         return default
-    return "kg" if unit.lower().startswith("kg") else "lb"
+    return "kg" if unit.lower().startswith("k") else "lb"
 
 
 def pick_target(target, sets):
@@ -85,7 +92,7 @@ def resolve_followup(message, pending, default_unit):
         unit = "kg" if answer.lower().startswith("k") else "lb"
         if correction := CORRECTION.fullmatch(pending):
             return f"{pending[:correction.end('number')]} {unit}", unit
-        if match := (WEIGHTED.fullmatch(pending) or REPS_AT_LOAD.fullmatch(pending)):
+        if match := (WEIGHTED.fullmatch(pending) or REPS_AT_LOAD.fullmatch(pending) or LOAD_FOR_REPS.fullmatch(pending)):
             if match["unit"] is None:
                 index = match.end("load")
                 return f"{pending[:index]} {unit}{pending[index:]}", unit
@@ -149,7 +156,7 @@ def baseline(message, sets, default_unit, pending=None):
         if target:
             return {"action": "delete_set", "set_id": target.id}
         return clarify("Which existing set should I remove?")
-    for pattern in (BODYWEIGHT, WEIGHTED, REPS_AT_LOAD):
+    for pattern in (BODYWEIGHT, WEIGHTED, REPS_AT_LOAD, LOAD_FOR_REPS):
         match = pattern.fullmatch(message)
         if not match:
             continue
@@ -225,6 +232,10 @@ def parse(message, sets, default_unit, pending=None, mode="baseline", use_histor
     if mode == "baseline":
         return baseline(message, context, default_unit, pending)
     resolved, unit = resolve_followup(message, pending, default_unit)
+    # A complete, recognized lifting note needs no model inference.
+    if entry := LOAD_FOR_REPS.fullmatch(resolved):
+        if entry["unit"] and normalize_exercise(entry["exercise"]) in EXERCISES:
+            return baseline(resolved, context, unit)
     if pending and resolved != message.strip():
         if missing_load(pending.partition("\n")[0]):
             return baseline(message, context, default_unit, pending)

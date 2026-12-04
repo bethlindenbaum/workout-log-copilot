@@ -5,7 +5,7 @@ from uuid import uuid4
 
 EXERCISES = {
     "Dumbbell bench press": ("db bench", "dumbbell bench"),
-    "Barbell bench press": ("barbell bench", "bench press", "bench"),
+    "Barbell bench press": ("barbell bench", "bench press", "bench", "benched"),
     "Incline dumbbell press": ("incline db", "db incline", "incline db press"),
     "Dumbbell shoulder press": ("db shoulder press", "db ohp"),
     "Overhead press": ("ohp", "barbell shoulder press"),

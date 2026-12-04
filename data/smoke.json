@@ -292,5 +292,25 @@
         "clarify": false
       }
     ]
+  },
+  {
+    "id": "conversational-explicit-pounds",
+    "default_unit": null,
+    "turns": [
+      {
+        "message": "benched 40 lbs for 10 reps",
+        "expected": [
+          {
+            "exercise": "Barbell bench press",
+            "reps": 10,
+            "load": 40,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          }
+        ],
+        "clarify": false
+      }
+    ]
   }
 ]
