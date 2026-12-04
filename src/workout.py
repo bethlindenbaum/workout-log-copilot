@@ -1,10 +1,11 @@
 """Workout data and validated changes. AI-assisted with OpenAI Codex."""
 from dataclasses import asdict, dataclass, replace
 from math import isfinite
+import re
 from uuid import uuid4
 
 EXERCISES = {
-    "Dumbbell bench press": ("db bench", "dumbbell bench"),
+    "Dumbbell bench press": ("db bench", "db benched", "db bench press", "dumbbell bench", "dumbbell benched"),
     "Barbell bench press": ("barbell bench", "bench press", "bench", "benched"),
     "Incline dumbbell press": ("incline db", "db incline", "incline db press"),
     "Dumbbell shoulder press": ("db shoulder press", "db ohp"),
@@ -39,8 +40,9 @@ def normalize_exercise(name):
     cleaned = " ".join(name.strip().split())
     if not cleaned or len(cleaned) > 80:
         raise ValueError("Enter an exercise name between 1 and 80 characters.")
+    lookup = re.sub(r"\bdumbell\b", "dumbbell", cleaned.casefold())
     for canonical, aliases in EXERCISES.items():
-        if cleaned.casefold() in (canonical.casefold(), *aliases):
+        if lookup in (canonical.casefold(), *aliases):
             return canonical
     return cleaned.capitalize()
 

@@ -87,6 +87,12 @@ def resolve_followup(message, pending, default_unit):
     if re.fullmatch(r"set\s+\d+", answer, re.I):
         return re.sub(r"\bthat\b", answer, pending, count=1, flags=re.I), default_unit
 
+    if answer.casefold() in {"db", "dumbbell", "dumbell"}:
+        entry = LOAD_FOR_REPS.fullmatch(pending) or WEIGHTED.fullmatch(pending)
+        if entry and normalize_exercise(entry["exercise"]) == "Barbell bench press":
+            start, end = entry.span("exercise")
+            return f"{pending[:start]}dumbbell bench press{pending[end:]}", default_unit
+
     unit_answer = UNIT_REPLY.fullmatch(answer)
     if unit_answer:
         unit = "kg" if answer.lower().startswith("k") else "lb"
@@ -99,6 +105,7 @@ def resolve_followup(message, pending, default_unit):
             if match["unit"].lower() == "s":
                 start, end = match.span("unit")
                 return f"{pending[:start].rstrip()} {unit}{pending[end:]}", unit
+            return pending, default_unit
         if spoken := SPOKEN_LOAD.fullmatch(pending):
             reps = REP_WORDS.get(spoken["reps"].lower(), spoken["reps"])
             return f"{spoken['exercise']} {spoken['load']} {unit} x {reps}", unit

@@ -312,5 +312,25 @@
         "clarify": false
       }
     ]
+  },
+  {
+    "id": "misspelled-dumbbell-bench",
+    "default_unit": null,
+    "turns": [
+      {
+        "message": "I dumbell benched 40 lbs for 10 reps",
+        "expected": [
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 10,
+            "load": 40,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          }
+        ],
+        "clarify": false
+      }
+    ]
   }
 ]
