@@ -34,6 +34,12 @@ CORRECTION = re.compile(
     rf"(?P<number>{NUMBER})\s*(?P<unit>{UNIT}|reps?)?[.!]?",
     re.I,
 )
+EXERCISE_CORRECTION = re.compile(
+    r"(?:no[, ]+|actually[, ]+)?(?:make|change|rename)\s+"
+    r"(?P<target>it|that|(?:the )?last set|set\s+\d+)\s+(?:to\s+)?"
+    r"(?P<exercise>[^.!?]+)[.!?]?",
+    re.I,
+)
 REMOVE = re.compile(r"(?:undo|delete|remove)\s+(?:the\s+)?(last set|set\s+\d+)[.!]?", re.I)
 
 
@@ -85,6 +91,9 @@ def resolve_followup(message, pending, default_unit):
         return message, default_unit
 
     if re.fullmatch(r"set\s+\d+", answer, re.I):
+        if correction := EXERCISE_CORRECTION.fullmatch(pending):
+            start, end = correction.span("target")
+            return f"{pending[:start]}{answer}{pending[end:]}", default_unit
         return re.sub(r"\bthat\b", answer, pending, count=1, flags=re.I), default_unit
 
     if answer.casefold() in {"db", "dumbbell", "dumbell"}:
@@ -132,8 +141,28 @@ def resolve_followup(message, pending, default_unit):
     return message, default_unit
 
 
+def exercise_correction(message, sets):
+    """Recognize a clear exercise-only correction without touching other fields."""
+    match = EXERCISE_CORRECTION.fullmatch(message)
+    if not match:
+        return None
+    exercise = normalize_exercise(match["exercise"])
+    if exercise not in EXERCISES:
+        return None
+    target = match["target"].lower().removeprefix("the ")
+    target = pick_target("that" if target == "it" else target, sets)
+    if target is None:
+        question = "Which set should I rename? Reply with its number, for example “set 2”."
+        if not sets:
+            question = "There are no sets in this draft. Enter the exercise, load, and reps to add one."
+        return clarify(question)
+    return {"action": "update_set", "set_id": target.id, "changes": {"exercise": exercise}}
+
+
 def baseline(message, sets, default_unit, pending=None):
     message, default_unit = resolve_followup(message, pending, default_unit)
+    if action := exercise_correction(message, sets):
+        return action
     if missing_load(message.partition("\n")[0]):
         if default_unit:
             return clarify(f"What load should I use in {default_unit}?")
@@ -202,7 +231,11 @@ load, or reps are ambiguous. Use default_unit when supplied. Interpret loads
 for dumbbell exercises as per dumbbell unless the user explicitly gives total
 load, in which case convert it to per dumbbell and say so in the note. Never
 guess missing numbers. Use zero load with unit bodyweight for unweighted sets.
-Preserve unspecified fields on corrections. The previous unresolved message
+For a correction, change only fields the user explicitly wants changed.
+For example, "No, it was dumbbell bench" is an exercise-name correction:
+keep the existing load, unit, and reps, and ask which set only if the target
+is ambiguous. Never ask for a load or unit to rename an existing set.
+The previous unresolved message
 may be supplied separately. A line beginning "Clarification:" is the user's
 answer about that entry. A unit-only reply supplies a unit and never supplies
 a numeric load. If the load is still missing, ask for the number and acknowledge
@@ -227,6 +260,18 @@ EXAMPLES = [
         "input": {"message": "cable row 80 x 10", "default_unit": None, "current_sets": []},
         "output": clarify("What unit should I use for that load, lb or kg?"),
     },
+    {
+        "input": {
+            "message": "Sorry, I meant the dumbbell version",
+            "default_unit": "lb",
+            "current_sets": [{
+                "id": "example-set", "exercise": "Barbell bench press", "load": 40,
+                "unit": "lb", "reps": 11, "set_type": "Working", "note": "",
+            }],
+        },
+        "output": {"action": "update_set", "set_id": "example-set",
+                   "changes": {"exercise": "Dumbbell bench press"}},
+    },
 ]
 
 
@@ -239,6 +284,8 @@ def parse(message, sets, default_unit, pending=None, mode="baseline", use_histor
     if mode == "baseline":
         return baseline(message, context, default_unit, pending)
     resolved, unit = resolve_followup(message, pending, default_unit)
+    if action := exercise_correction(resolved, context):
+        return action
     # A complete, recognized lifting note needs no model inference.
     if entry := LOAD_FOR_REPS.fullmatch(resolved):
         if entry["unit"] and normalize_exercise(entry["exercise"]) in EXERCISES:

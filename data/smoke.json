@@ -352,5 +352,39 @@
         "clarify": false
       }
     ]
+  },
+  {
+    "id": "correct-exercise-without-changing-load",
+    "default_unit": "lb",
+    "turns": [
+      {
+        "message": "I benched 40 lbs for 11 reps",
+        "expected": [
+          {
+            "exercise": "Barbell bench press",
+            "reps": 11,
+            "load": 40,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          }
+        ],
+        "clarify": false
+      },
+      {
+        "message": "no make it dumbell bench",
+        "expected": [
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 11,
+            "load": 40,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          }
+        ],
+        "clarify": false
+      }
+    ]
   }
 ]
