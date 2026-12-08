@@ -11,7 +11,7 @@ from src.service import log_turn
 FIELDS = ("exercise", "load", "unit", "reps", "set_type", "note")
 
 
-def evaluate(cases, **options):
+def evaluate(cases, *, include_chat=True, **options):
     total = exact = correct_fields = all_fields = correct_decisions = 0
     timings = []
     failures = []
@@ -25,7 +25,7 @@ def evaluate(cases, **options):
             try:
                 sets, reply, pending = log_turn(
                     turn["message"], sets, case["default_unit"], pending,
-                    recent_chat=recent_chat, **options,
+                    recent_chat=recent_chat if include_chat else (), **options,
                 )
             except ValueError as exc:
                 error = reply = str(exc)
@@ -60,6 +60,7 @@ def evaluate(cases, **options):
     return {
         "mode": options["mode"],
         "history": options["use_history"],
+        "recent_chat": include_chat,
         "json_mode": options["constrained"],
         "turns": total,
         "exact_turn_accuracy": exact / total,
@@ -75,11 +76,15 @@ def main():
     cli.add_argument("--data", type=Path, default=Path("data/smoke.json"))
     cli.add_argument("--mode", choices=["baseline", "zero-shot", "few-shot"], default="baseline")
     cli.add_argument("--no-history", action="store_true")
+    cli.add_argument("--no-chat", action="store_true", help="Omit previous chat while retaining structured workout state.")
     cli.add_argument("--json-mode", action="store_true", help="Request JSON object mode from a compatible endpoint.")
     cli.add_argument("--output", type=Path)
     args = cli.parse_args()
     cases = json.loads(args.data.read_text(encoding="utf-8"))
-    result = evaluate(cases, mode=args.mode, use_history=not args.no_history, constrained=args.json_mode)
+    result = evaluate(
+        cases, mode=args.mode, use_history=not args.no_history,
+        constrained=args.json_mode, include_chat=not args.no_chat,
+    )
     report = json.dumps(result, indent=2, ensure_ascii=False)
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)

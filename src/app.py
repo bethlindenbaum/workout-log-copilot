@@ -1,7 +1,8 @@
 """Streamlit UI for logging and reviewing workouts. AI-assisted with OpenAI Codex."""
-from datetime import date
+from datetime import date, timedelta
 import csv
 import io
+import os
 import sqlite3
 
 import altair as alt
@@ -10,13 +11,23 @@ import streamlit as st
 from src.parser import model_configured
 from src.service import conversational_reply, log_turn
 from src.storage import load_workouts, progression, save_workout
-from src.workout import SET_TYPES, UNITS, apply_action
+from src.workout import SET_TYPES, UNITS, WorkoutSet, apply_action
 
 st.set_page_config(page_title="Workout Log Copilot", page_icon="🏋", layout="wide")
 state = st.session_state
 for key, value in {"sets": [], "messages": [], "pending": None, "undo": None}.items():
     if key not in state:
         state[key] = value
+
+
+DEMO_MODE = os.environ.get("WORKOUT_DEMO_MODE") == "1"
+if DEMO_MODE and "demo_workouts" not in state:
+    state.demo_workouts = [
+        (index, (date.today() - timedelta(days=days_ago)).isoformat(), [
+            WorkoutSet(f"demo-{index}", "Dumbbell bench press", reps, load, "lb", "Working", ""),
+        ])
+        for index, days_ago, reps, load in ((1, 14, 10, 30), (2, 7, 8, 35))
+    ]
 
 
 def remember(updated):
@@ -148,7 +159,12 @@ def log_view():
         actions = st.columns(3)
         if actions[0].button("Save workout", type="primary", disabled=not state.sets):
             try:
-                save_workout(performed_on, state.sets)
+                if DEMO_MODE:
+                    state.demo_workouts.append((
+                        len(state.demo_workouts) + 1, performed_on.isoformat(), state.sets,
+                    ))
+                else:
+                    save_workout(performed_on, state.sets)
             except (OSError, sqlite3.Error):
                 st.error("The workout could not be saved. Your draft is still here.")
             else:
@@ -171,7 +187,10 @@ def log_view():
 def progress_view():
     st.subheader("Exercise progression")
     try:
-        workouts = load_workouts()
+        workouts = (
+            sorted(state.demo_workouts, key=lambda entry: (entry[1], entry[0]))
+            if DEMO_MODE else load_workouts()
+        )
     except (OSError, sqlite3.Error):
         st.error("Workout history could not be loaded.")
         return
@@ -212,6 +231,8 @@ def progress_view():
 
 
 st.title("Workout Log Copilot")
+if DEMO_MODE:
+    st.caption("Demo workout history starts with sample sets. New workouts are saved for this browser session.")
 log, progress = st.tabs(["Log workout", "Progress"])
 with log:
     log_view()

@@ -51,3 +51,9 @@ export COPILOT_MODEL=mlx-community/Qwen2.5-1.5B-Instruct-4bit
 ```
 
 Choose **Language model · few-shot** in the app. Model requests stay on your Mac with this local endpoint. Review the table before saving, and use **Rules baseline** in the parser selector to compare behavior. Run `.venv/bin/python -m src.evaluate --mode few-shot` from the same configured terminal to replay the development fixtures.
+
+## Class demo
+
+Follow the local Qwen instructions above and start Streamlit with `WORKOUT_DEMO_MODE=1` in its environment. The Progress tab starts with two sample workouts. New workouts are scoped to that browser session, so they won't appear in another visitor’s history or replace your local SQLite records. Use the normal launch command for durable local history.
+
+On a Python application host, set `WORKOUT_DEMO_MODE=1`, use `src/app.py` as the Streamlit entry point, and supply a reachable OpenAI-compatible model endpoint with the configuration above. The localhost MLX endpoint is accessible on your Mac. A remote app needs its own endpoint or a model server hosted alongside it.

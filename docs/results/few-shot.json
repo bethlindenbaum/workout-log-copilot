@@ -1,0 +1,188 @@
+{
+  "mode": "few-shot",
+  "history": true,
+  "recent_chat": true,
+  "json_mode": false,
+  "turns": 41,
+  "exact_turn_accuracy": 0.8292682926829268,
+  "field_accuracy": 0.905982905982906,
+  "clarification_decision_accuracy": 0.9024390243902439,
+  "median_latency_ms": 0.103,
+  "failures": [
+    {
+      "case": "bodyweight",
+      "message": "pushups BW x 18/15",
+      "expected": [
+        {
+          "exercise": "Push-up",
+          "reps": 18,
+          "load": 0,
+          "unit": "bodyweight",
+          "set_type": "Working",
+          "note": ""
+        },
+        {
+          "exercise": "Push-up",
+          "reps": 15,
+          "load": 0,
+          "unit": "bodyweight",
+          "set_type": "Working",
+          "note": ""
+        }
+      ],
+      "actual": [],
+      "expected_clarification": false,
+      "actual_clarification": true,
+      "error": null
+    },
+    {
+      "case": "rename",
+      "message": "Actually, I used dumbbells for that press.",
+      "expected": [
+        {
+          "exercise": "Dumbbell bench press",
+          "reps": 8,
+          "load": 65,
+          "unit": "lb",
+          "set_type": "Working",
+          "note": ""
+        }
+      ],
+      "actual": [
+        {
+          "exercise": "Barbell bench press",
+          "reps": 8,
+          "load": 65.0,
+          "unit": "lb",
+          "set_type": "Working",
+          "note": ""
+        }
+      ],
+      "expected_clarification": false,
+      "actual_clarification": false,
+      "error": null
+    },
+    {
+      "case": "indexed-edit",
+      "message": "set 2 was 9 reps",
+      "expected": [
+        {
+          "exercise": "Dumbbell row",
+          "reps": 10,
+          "load": 27.5,
+          "unit": "lb",
+          "set_type": "Working",
+          "note": ""
+        },
+        {
+          "exercise": "Dumbbell row",
+          "reps": 9,
+          "load": 27.5,
+          "unit": "lb",
+          "set_type": "Working",
+          "note": ""
+        }
+      ],
+      "actual": [
+        {
+          "exercise": "Dumbbell row",
+          "reps": 10,
+          "load": 27.5,
+          "unit": "lb",
+          "set_type": "Working",
+          "note": ""
+        },
+        {
+          "exercise": "Dumbbell row",
+          "reps": 8,
+          "load": 27.5,
+          "unit": "lb",
+          "set_type": "Working",
+          "note": ""
+        }
+      ],
+      "expected_clarification": false,
+      "actual_clarification": false,
+      "error": null
+    },
+    {
+      "case": "two-exercises",
+      "message": "I did 12 hip thrusts at 135 lb and 9 leg press reps at 180 lb.",
+      "expected": [
+        {
+          "exercise": "Hip thrust",
+          "reps": 12,
+          "load": 135,
+          "unit": "lb",
+          "set_type": "Working",
+          "note": ""
+        },
+        {
+          "exercise": "Leg press",
+          "reps": 9,
+          "load": 180,
+          "unit": "lb",
+          "set_type": "Working",
+          "note": ""
+        }
+      ],
+      "actual": [
+        {
+          "exercise": "Db hip thrust",
+          "reps": 12,
+          "load": 135.0,
+          "unit": "lb",
+          "set_type": "Working",
+          "note": ""
+        },
+        {
+          "exercise": "Db leg press",
+          "reps": 9,
+          "load": 180.0,
+          "unit": "lb",
+          "set_type": "Working",
+          "note": ""
+        }
+      ],
+      "expected_clarification": false,
+      "actual_clarification": false,
+      "error": null
+    },
+    {
+      "case": "custom-exercise",
+      "message": "landmine press 25 lb x 8",
+      "expected": [
+        {
+          "exercise": "Landmine press",
+          "reps": 8,
+          "load": 25,
+          "unit": "lb",
+          "set_type": "Working",
+          "note": ""
+        }
+      ],
+      "actual": [],
+      "expected_clarification": false,
+      "actual_clarification": true,
+      "error": null
+    },
+    {
+      "case": "out-of-domain",
+      "message": "What can I do in this app?",
+      "expected": [],
+      "actual": [],
+      "expected_clarification": false,
+      "actual_clarification": false,
+      "error": "The model returned text I couldn’t apply to your workout. Try rephrasing the entry."
+    },
+    {
+      "case": "out-of-domain",
+      "message": "Thanks for the help",
+      "expected": [],
+      "actual": [],
+      "expected_clarification": false,
+      "actual_clarification": false,
+      "error": "The model returned text I couldn’t apply to your workout. Try rephrasing the entry."
+    }
+  ]
+}

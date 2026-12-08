@@ -1,19 +1,29 @@
 # Models
 
-The baseline parser runs without weights. A base model or a fine-tuned model served by an OpenAI-compatible endpoint can be selected with `COPILOT_MODEL`. Record the base checkpoint, adapter configuration, dataset version, and training settings here when an adapter is produced. Keep large weight files outside the repository and document how to retrieve them.
+The live demo uses pretrained [Qwen2.5-1.5B-Instruct, MLX 4-bit](https://huggingface.co/mlx-community/Qwen2.5-1.5B-Instruct-4bit/tree/8b403126fc14f14cfc99bb4cfa72ecbc129ea677). `lora-qwen-16/` contains the selected trained LoRA adapter only. The base checkpoint is downloaded separately. The [evaluation report](../docs/evaluation.md#training-and-checkpoint-choice) explains why the adapter is a comparison model and the demo uses pretrained few-shot prompting.
 
-## Train an adapter
+## Reproduce LoRA supervised fine-tuning
 
-Install the optional ML libraries with `python -m pip install -r models/requirements.txt`. Prepare separate JSONL files for training and validation. Each line contains an `input` object (the same keys passed by `src/parser.py`) and an `output` object (one valid logging action). For example:
-
-```json
-{"input":{"message":"cable row 55 kg x 9","default_unit":"lb","unresolved_message":null,"current_sets":[]},"output":{"action":"add_sets","sets":[{"exercise":"Cable row","load":55,"unit":"kg","reps":9,"set_type":"Working","note":""}]}}
-```
-
-Use an instruction model whose tokenizer supports a chat template. Substitute your chosen checkpoint ID:
+Use MLX-LM 0.32.2 on Apple Silicon. Run these commands from the repository root after creating the MLX environment described in [SETUP.md](../SETUP.md).
 
 ```sh
-python -m src.train --model YOUR_BASE_MODEL --train data/train.jsonl --validation data/validation.jsonl --output outputs/lora
+python -m data.build_training
+HF_HOME=runtime/huggingface runtime/mlx-venv/bin/mlx_lm.lora \
+  --model mlx-community/Qwen2.5-1.5B-Instruct-4bit --train --data data \
+  --mask-prompt --num-layers 8 --batch-size 2 --iters 48 --learning-rate 1e-4 \
+  --steps-per-report 8 --steps-per-eval 16 --save-every 16 --adapter-path outputs/lora
 ```
 
-The trainer masks prompt tokens so the loss is computed on the target response. It writes the selected adapter and training history to the output directory. Serve the adapter with its base model through a compatible endpoint and configure `COPILOT_MODEL` to evaluate it. Use the same prompt mode when comparing the base and adapted models. The repository includes a training command but has no trained weights or curated training corpus yet.
+The training objective predicts the target action tokens. Masking keeps the prompt tokens out of the loss. LoRA leaves the pretrained weights frozen and learns low-rank updates to selected linear layers. The validation-selected checkpoint is step 16. To reproduce the committed adapter directory, copy `outputs/lora/adapter_config.json` into it and copy `outputs/lora/0000016_adapters.safetensors` as `adapters.safetensors`.
+
+## Serve the adapter locally
+
+```sh
+HF_HOME=runtime/huggingface runtime/mlx-venv/bin/mlx_lm.server \
+  --host 127.0.0.1 --port 8517 --model mlx-community/Qwen2.5-1.5B-Instruct-4bit \
+  --adapter-path models/lora-qwen-16
+```
+
+In the terminal running the app or evaluator, set `COPILOT_API_BASE=http://127.0.0.1:8517/v1` and `COPILOT_MODEL=default_model`. In MLX-LM this alias selects the model and adapter passed to the server at startup.
+
+The source tree also includes an optional Transformers training entry point, `python -m src.train --help`. The reported experiment used MLX-LM and the committed chat-format files.

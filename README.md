@@ -26,6 +26,8 @@ See [SETUP.md](SETUP.md) for language-model configuration, storage, and a demo w
 
 ## Evaluation
 
-Run `python -m src.evaluate` to replay the development fixtures against the same logging service used in the app. The runner reports exact turn accuracy, field accuracy, clarification-decision accuracy, median latency, and per-turn failures. The fixture results check implementation behavior. A larger held-out dataset and model comparison are pending.
+Can a small instruction model turn informal lifting notes into accurate structured workout records? Workout Log Copilot applies ideas from [schema-guided dialogue state tracking](https://arxiv.org/abs/1909.05855) to recording and correcting sets. The shared Python validator applies proposed actions so the workout table remains the source of truth.
 
-See [data/README.md](data/README.md) for the annotation format and [docs/architecture.md](docs/architecture.md) for the system design and experiment commands.
+On 41 turns from 24 synthetic evaluation conversations, the rules baseline matched **33/41** turns, pretrained zero-shot Qwen matched **33/41**, and pretrained few-shot Qwen matched **34/41**. Few-shot Qwen also reached **90.6% field accuracy**, up from **83.8%** with rules. The validation-selected LoRA adapter matched **31/41** turns with few-shot prompting. Pretrained few-shot remains the demo default.
+
+See the [experiment protocol, results, and error analysis](docs/evaluation.md), [evaluation corpus](data/evaluation.json), [training data and protocol](data/README.md), and [trained adapter](models/README.md). Run `python -m src.evaluate` for the 52-turn development regression suite.

@@ -1,0 +1,27 @@
+Loading pretrained model
+Loading datasets
+Training
+╭─ mlx_lm.lora ────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│    model           mlx-community/Qwen2.5-1.5B-Instruct-4bit                                                          │
+│    type            lora · 8 layers · rank 8                                                                          │
+│    dataset         data                                                                                              │
+│    optimizer       adam · lr 1.0e-04                                                                                 │
+│    batch · iters   2 · 48                                                                                            │
+│    max seq         2,048                                                                                             │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+Trainable parameters: 0.171% (2.638M/1543.714M)
+  iter   train_loss     tok/s     tokens
+     1    val 1.212    5.19s
+     8    0.515 ▼       42      0.7k
+    16    val 0.280    3.99s
+    16    0.423 ▼       66      1.5k
+  save  0000016_adapters.safetensors
+    24    0.246 ▼       61      2.2k
+    32    val 0.326    3.29s
+    32    0.205 ▼       65      3.0k
+  save  0000032_adapters.safetensors
+    40    0.265 ▲       45      3.5k
+    48    val 0.347    3.70s
+    48    0.061 ▼       65      4.3k
+  save  0000048_adapters.safetensors
+train ██████████████████████████████ 100% ·    48/48

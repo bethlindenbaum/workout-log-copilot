@@ -1,0 +1,383 @@
+{
+  "mode": "zero-shot",
+  "history": true,
+  "recent_chat": true,
+  "json_mode": false,
+  "turns": 41,
+  "exact_turn_accuracy": 0.7073170731707317,
+  "field_accuracy": 0.8106060606060606,
+  "clarification_decision_accuracy": 0.975609756097561,
+  "median_latency_ms": 0.12,
+  "failures": [
+    {
+      "case": "bodyweight",
+      "message": "pushups BW x 18/15",
+      "expected": [
+        {
+          "exercise": "Push-up",
+          "reps": 18,
+          "load": 0,
+          "unit": "bodyweight",
+          "set_type": "Working",
+          "note": ""
+        },
+        {
+          "exercise": "Push-up",
+          "reps": 15,
+          "load": 0,
+          "unit": "bodyweight",
+          "set_type": "Working",
+          "note": ""
+        }
+      ],
+      "actual": [
+        {
+          "exercise": "Dumbbell bench press",
+          "reps": 18,
+          "load": 35.0,
+          "unit": "lb",
+          "set_type": "Working",
+          "note": ""
+        }
+      ],
+      "expected_clarification": false,
+      "actual_clarification": false,
+      "error": null
+    },
+    {
+      "case": "number-words",
+      "message": "I managed twelve goblet squat reps using a 24 kilogram kettlebell.",
+      "expected": [
+        {
+          "exercise": "Goblet squat",
+          "reps": 12,
+          "load": 24,
+          "unit": "kg",
+          "set_type": "Working",
+          "note": ""
+        }
+      ],
+      "actual": [
+        {
+          "exercise": "Kettlebell squat",
+          "reps": 12,
+          "load": 24.0,
+          "unit": "kg",
+          "set_type": "Working",
+          "note": ""
+        }
+      ],
+      "expected_clarification": false,
+      "actual_clarification": false,
+      "error": null
+    },
+    {
+      "case": "reverse-order",
+      "message": "With 180 pounds on the leg press, I got nine reps.",
+      "expected": [
+        {
+          "exercise": "Leg press",
+          "reps": 9,
+          "load": 180,
+          "unit": "lb",
+          "set_type": "Working",
+          "note": ""
+        }
+      ],
+      "actual": [
+        {
+          "exercise": "Dumbbell leg press",
+          "reps": 9,
+          "load": 180.0,
+          "unit": "lb",
+          "set_type": "Working",
+          "note": ""
+        }
+      ],
+      "expected_clarification": false,
+      "actual_clarification": false,
+      "error": null
+    },
+    {
+      "case": "rename",
+      "message": "Actually, I used dumbbells for that press.",
+      "expected": [
+        {
+          "exercise": "Dumbbell bench press",
+          "reps": 8,
+          "load": 65,
+          "unit": "lb",
+          "set_type": "Working",
+          "note": ""
+        }
+      ],
+      "actual": [
+        {
+          "exercise": "Barbell bench press",
+          "reps": 8,
+          "load": 65.0,
+          "unit": "lb",
+          "set_type": "Working",
+          "note": ""
+        },
+        {
+          "exercise": "Dumbbell bench press",
+          "reps": 8,
+          "load": 65.0,
+          "unit": "lb",
+          "set_type": "Working",
+          "note": ""
+        }
+      ],
+      "expected_clarification": false,
+      "actual_clarification": false,
+      "error": null
+    },
+    {
+      "case": "correction-reps",
+      "message": "I counted wrong; that was nine reps.",
+      "expected": [
+        {
+          "exercise": "Dumbbell row",
+          "reps": 9,
+          "load": 27.5,
+          "unit": "lb",
+          "set_type": "Working",
+          "note": ""
+        }
+      ],
+      "actual": [
+        {
+          "exercise": "Dumbbell row",
+          "reps": 10,
+          "load": 27.5,
+          "unit": "lb",
+          "set_type": "Working",
+          "note": ""
+        },
+        {
+          "exercise": "Dumbbell row",
+          "reps": 9,
+          "load": 27.5,
+          "unit": "lb",
+          "set_type": "Working",
+          "note": ""
+        }
+      ],
+      "expected_clarification": false,
+      "actual_clarification": false,
+      "error": null
+    },
+    {
+      "case": "indexed-edit",
+      "message": "set 2 was 9 reps",
+      "expected": [
+        {
+          "exercise": "Dumbbell row",
+          "reps": 10,
+          "load": 27.5,
+          "unit": "lb",
+          "set_type": "Working",
+          "note": ""
+        },
+        {
+          "exercise": "Dumbbell row",
+          "reps": 9,
+          "load": 27.5,
+          "unit": "lb",
+          "set_type": "Working",
+          "note": ""
+        }
+      ],
+      "actual": [
+        {
+          "exercise": "Dumbbell row",
+          "reps": 10,
+          "load": 27.5,
+          "unit": "lb",
+          "set_type": "Working",
+          "note": ""
+        },
+        {
+          "exercise": "Dumbbell row",
+          "reps": 8,
+          "load": 27.5,
+          "unit": "lb",
+          "set_type": "Working",
+          "note": ""
+        },
+        {
+          "exercise": "Dumbbell row",
+          "reps": 9,
+          "load": 27.5,
+          "unit": "lb",
+          "set_type": "Working",
+          "note": ""
+        }
+      ],
+      "expected_clarification": false,
+      "actual_clarification": false,
+      "error": null
+    },
+    {
+      "case": "two-exercises",
+      "message": "I did 12 hip thrusts at 135 lb and 9 leg press reps at 180 lb.",
+      "expected": [
+        {
+          "exercise": "Hip thrust",
+          "reps": 12,
+          "load": 135,
+          "unit": "lb",
+          "set_type": "Working",
+          "note": ""
+        },
+        {
+          "exercise": "Leg press",
+          "reps": 9,
+          "load": 180,
+          "unit": "lb",
+          "set_type": "Working",
+          "note": ""
+        }
+      ],
+      "actual": [
+        {
+          "exercise": "Dumbbell bench press",
+          "reps": 12,
+          "load": 135.0,
+          "unit": "lb",
+          "set_type": "Working",
+          "note": ""
+        },
+        {
+          "exercise": "Dumbbell bench press",
+          "reps": 9,
+          "load": 180.0,
+          "unit": "lb",
+          "set_type": "Working",
+          "note": ""
+        }
+      ],
+      "expected_clarification": false,
+      "actual_clarification": false,
+      "error": null
+    },
+    {
+      "case": "missing-unit",
+      "message": "leg extension 48 x 13",
+      "expected": [],
+      "actual": [
+        {
+          "exercise": "Dumbbell leg extension",
+          "reps": 13,
+          "load": 48.0,
+          "unit": "lb",
+          "set_type": "Working",
+          "note": ""
+        }
+      ],
+      "expected_clarification": true,
+      "actual_clarification": false,
+      "error": null
+    },
+    {
+      "case": "missing-unit",
+      "message": "kilograms",
+      "expected": [
+        {
+          "exercise": "Leg extension",
+          "reps": 13,
+          "load": 48,
+          "unit": "kg",
+          "set_type": "Working",
+          "note": ""
+        }
+      ],
+      "actual": [
+        {
+          "exercise": "Dumbbell leg extension",
+          "reps": 13,
+          "load": 48.0,
+          "unit": "lb",
+          "set_type": "Working",
+          "note": ""
+        }
+      ],
+      "expected_clarification": false,
+      "actual_clarification": false,
+      "error": null
+    },
+    {
+      "case": "custom-exercise",
+      "message": "landmine press 25 lb x 8",
+      "expected": [
+        {
+          "exercise": "Landmine press",
+          "reps": 8,
+          "load": 25,
+          "unit": "lb",
+          "set_type": "Working",
+          "note": ""
+        }
+      ],
+      "actual": [
+        {
+          "exercise": "Dumbbell bench press",
+          "reps": 8,
+          "load": 25.0,
+          "unit": "lb",
+          "set_type": "Working",
+          "note": ""
+        }
+      ],
+      "expected_clarification": false,
+      "actual_clarification": false,
+      "error": null
+    },
+    {
+      "case": "out-of-domain",
+      "message": "Thanks for the help",
+      "expected": [],
+      "actual": [
+        {
+          "exercise": "Dumbbell bench press",
+          "reps": 3,
+          "load": 35.0,
+          "unit": "lb",
+          "set_type": "Working",
+          "note": ""
+        }
+      ],
+      "expected_clarification": false,
+      "actual_clarification": false,
+      "error": null
+    },
+    {
+      "case": "absolute-load",
+      "message": "I deadlifted for 3 reps with 80 kilograms.",
+      "expected": [
+        {
+          "exercise": "Deadlift",
+          "reps": 3,
+          "load": 80,
+          "unit": "kg",
+          "set_type": "Working",
+          "note": ""
+        }
+      ],
+      "actual": [
+        {
+          "exercise": "Dumbbell bench press",
+          "reps": 3,
+          "load": 80.0,
+          "unit": "kg",
+          "set_type": "Working",
+          "note": ""
+        }
+      ],
+      "expected_clarification": false,
+      "actual_clarification": false,
+      "error": null
+    }
+  ]
+}
