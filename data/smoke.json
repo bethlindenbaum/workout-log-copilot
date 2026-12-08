@@ -1,0 +1,774 @@
+[
+  {
+    "id": "repeated-sets-and-correction",
+    "default_unit": "lb",
+    "turns": [
+      {
+        "message": "DB bench 35s x 10/9/8, last set hard",
+        "expected": [
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 10,
+            "load": 35,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          },
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 9,
+            "load": 35,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          },
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 8,
+            "load": 35,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": "hard"
+          }
+        ],
+        "clarify": false
+      },
+      {
+        "message": "Actually the last set was 30s",
+        "expected": [
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 10,
+            "load": 35,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          },
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 9,
+            "load": 35,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          },
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 8,
+            "load": 30,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": "hard"
+          }
+        ],
+        "clarify": false
+      }
+    ]
+  },
+  {
+    "id": "clarify-unit",
+    "default_unit": null,
+    "turns": [
+      {
+        "message": "back squat 80 x 5",
+        "expected": [],
+        "clarify": true
+      },
+      {
+        "message": "kg",
+        "expected": [
+          {
+            "exercise": "Back squat",
+            "reps": 5,
+            "load": 80,
+            "unit": "kg",
+            "set_type": "Working",
+            "note": ""
+          }
+        ],
+        "clarify": false
+      }
+    ]
+  },
+  {
+    "id": "unweighted",
+    "default_unit": "lb",
+    "turns": [
+      {
+        "message": "pullups BW x 7/6",
+        "expected": [
+          {
+            "exercise": "Pull-up",
+            "reps": 7,
+            "load": 0,
+            "unit": "bodyweight",
+            "set_type": "Working",
+            "note": ""
+          },
+          {
+            "exercise": "Pull-up",
+            "reps": 6,
+            "load": 0,
+            "unit": "bodyweight",
+            "set_type": "Working",
+            "note": ""
+          }
+        ],
+        "clarify": false
+      }
+    ]
+  },
+  {
+    "id": "rep-notation",
+    "default_unit": "lb",
+    "turns": [
+      {
+        "message": "RDL 8 @ 60 kg warm-up",
+        "expected": [
+          {
+            "exercise": "Romanian deadlift",
+            "reps": 8,
+            "load": 60,
+            "unit": "kg",
+            "set_type": "Warm-up",
+            "note": "warm-up"
+          }
+        ],
+        "clarify": false
+      }
+    ]
+  },
+  {
+    "id": "clarify-reference",
+    "default_unit": "lb",
+    "turns": [
+      {
+        "message": "DB bench 35 x 10/9",
+        "expected": [
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 10,
+            "load": 35,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          },
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 9,
+            "load": 35,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          }
+        ],
+        "clarify": false
+      },
+      {
+        "message": "make that 30s",
+        "expected": [
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 10,
+            "load": 35,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          },
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 9,
+            "load": 35,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          }
+        ],
+        "clarify": true
+      },
+      {
+        "message": "set 2",
+        "expected": [
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 10,
+            "load": 35,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          },
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 9,
+            "load": 30,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          }
+        ],
+        "clarify": false
+      }
+    ]
+  },
+  {
+    "id": "clarify-field",
+    "default_unit": "lb",
+    "turns": [
+      {
+        "message": "DB bench 35 x 10",
+        "expected": [
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 10,
+            "load": 35,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          }
+        ],
+        "clarify": false
+      },
+      {
+        "message": "make that 8",
+        "expected": [
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 10,
+            "load": 35,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          }
+        ],
+        "clarify": true
+      },
+      {
+        "message": "reps",
+        "expected": [
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 8,
+            "load": 35,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          }
+        ],
+        "clarify": false
+      },
+      {
+        "message": "remove last set",
+        "expected": [],
+        "clarify": false
+      }
+    ]
+  },
+  {
+    "id": "clarify-missing-load-in-stages",
+    "default_unit": null,
+    "turns": [
+      {
+        "message": "back squat x 5",
+        "expected": [],
+        "clarify": true
+      },
+      {
+        "message": "lb",
+        "expected": [],
+        "clarify": true
+      },
+      {
+        "message": "80",
+        "expected": [
+          {
+            "exercise": "Back squat",
+            "reps": 5,
+            "load": 80,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          }
+        ],
+        "clarify": false
+      }
+    ]
+  },
+  {
+    "id": "conversational-explicit-pounds",
+    "default_unit": null,
+    "turns": [
+      {
+        "message": "benched 40 lbs for 10 reps",
+        "expected": [
+          {
+            "exercise": "Barbell bench press",
+            "reps": 10,
+            "load": 40,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          }
+        ],
+        "clarify": false
+      }
+    ]
+  },
+  {
+    "id": "misspelled-dumbbell-bench",
+    "default_unit": null,
+    "turns": [
+      {
+        "message": "I dumbell benched 40 lbs for 10 reps",
+        "expected": [
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 10,
+            "load": 40,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          }
+        ],
+        "clarify": false
+      }
+    ]
+  },
+  {
+    "id": "fuzzy-dumbbell-bench",
+    "default_unit": null,
+    "turns": [
+      {
+        "message": "I dubekl benched 40 lbs for 11 reps",
+        "expected": [
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 11,
+            "load": 40,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          }
+        ],
+        "clarify": false
+      }
+    ]
+  },
+  {
+    "id": "correct-exercise-without-changing-load",
+    "default_unit": "lb",
+    "turns": [
+      {
+        "message": "I benched 40 lbs for 11 reps",
+        "expected": [
+          {
+            "exercise": "Barbell bench press",
+            "reps": 11,
+            "load": 40,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          }
+        ],
+        "clarify": false
+      },
+      {
+        "message": "no make it dumbell bench",
+        "expected": [
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 11,
+            "load": 40,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          }
+        ],
+        "clarify": false
+      }
+    ]
+  },
+  {
+    "id": "greeting-and-denial",
+    "default_unit": "lb",
+    "turns": [
+      {
+        "message": "hi",
+        "expected": [],
+        "clarify": false
+      },
+      {
+        "message": "I didnt barbell bench press",
+        "expected": [],
+        "clarify": false
+      }
+    ]
+  },
+  {
+    "id": "conversational-corrections-and-help",
+    "default_unit": "lb",
+    "turns": [
+      {
+        "message": "I benched 30 lbs for 10 reps",
+        "expected": [
+          {
+            "exercise": "Barbell bench press",
+            "reps": 10,
+            "load": 30,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          }
+        ],
+        "clarify": false
+      },
+      {
+        "message": "no I dumbell benched",
+        "expected": [
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 10,
+            "load": 30,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          }
+        ],
+        "clarify": false
+      },
+      {
+        "message": "no I dumbbell benched",
+        "expected": [
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 10,
+            "load": 30,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          }
+        ],
+        "clarify": false
+      },
+      {
+        "message": "change it to barbell bench",
+        "expected": [
+          {
+            "exercise": "Barbell bench press",
+            "reps": 10,
+            "load": 30,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          }
+        ],
+        "clarify": false
+      },
+      {
+        "message": "I didnt bench",
+        "expected": [
+          {
+            "exercise": "Barbell bench press",
+            "reps": 10,
+            "load": 30,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          }
+        ],
+        "clarify": false
+      },
+      {
+        "message": "remove the barbell bench press",
+        "expected": [],
+        "clarify": false
+      },
+      {
+        "message": "howdy I change a workout after ive told you",
+        "expected": [],
+        "clarify": false
+      },
+      {
+        "message": "lbs",
+        "expected": [],
+        "clarify": false
+      },
+      {
+        "message": "back squat x 5",
+        "expected": [],
+        "clarify": true
+      },
+      {
+        "message": "stop asking me that",
+        "expected": [],
+        "clarify": false
+      }
+    ]
+  },
+  {
+    "id": "collect-partial-set-with-chat-interruption",
+    "default_unit": null,
+    "turns": [
+      {
+        "message": "what d you mean",
+        "expected": [],
+        "clarify": false
+      },
+      {
+        "message": "I dumbell benched",
+        "expected": [],
+        "clarify": true
+      },
+      {
+        "message": "bro what",
+        "expected": [],
+        "clarify": true
+      },
+      {
+        "message": "what is the unit for dumbbell bench?",
+        "expected": [],
+        "clarify": true
+      },
+      {
+        "message": "30",
+        "expected": [],
+        "clarify": true
+      },
+      {
+        "message": "lb",
+        "expected": [],
+        "clarify": true
+      },
+      {
+        "message": "lb",
+        "expected": [],
+        "clarify": true
+      },
+      {
+        "message": "10 reps",
+        "expected": [
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 10,
+            "load": 30,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          }
+        ],
+        "clarify": false
+      }
+    ]
+  },
+  {
+    "id": "repeat-sets-and-read-only-question",
+    "default_unit": "lb",
+    "turns": [
+      {
+        "message": "I dumbell benched 30 lbs for 10 reps",
+        "expected": [
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 10,
+            "load": 30,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          }
+        ],
+        "clarify": false
+      },
+      {
+        "message": "I actually barbell benched",
+        "expected": [
+          {
+            "exercise": "Barbell bench press",
+            "reps": 10,
+            "load": 30,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          }
+        ],
+        "clarify": false
+      },
+      {
+        "message": "change it back to dumbell bench",
+        "expected": [
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 10,
+            "load": 30,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          }
+        ],
+        "clarify": false
+      },
+      {
+        "message": "I did another set of the same",
+        "expected": [
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 10,
+            "load": 30,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          },
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 10,
+            "load": 30,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          }
+        ],
+        "clarify": false
+      },
+      {
+        "message": "add another set",
+        "expected": [
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 10,
+            "load": 30,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          },
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 10,
+            "load": 30,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          },
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 10,
+            "load": 30,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          }
+        ],
+        "clarify": false
+      },
+      {
+        "message": "what other types of sets are tehre",
+        "expected": [
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 10,
+            "load": 30,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          },
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 10,
+            "load": 30,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          },
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 10,
+            "load": 30,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          }
+        ],
+        "clarify": false
+      },
+      {
+        "message": "no tell me what other types of sets there are",
+        "expected": [
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 10,
+            "load": 30,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          },
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 10,
+            "load": 30,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          },
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 10,
+            "load": 30,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          }
+        ],
+        "clarify": false
+      }
+    ]
+  },
+  {
+    "id": "already-supplied-load-unit",
+    "default_unit": null,
+    "turns": [
+      {
+        "message": "I benched 30 lbs",
+        "expected": [],
+        "clarify": true
+      },
+      {
+        "message": "lbs",
+        "expected": [],
+        "clarify": true
+      },
+      {
+        "message": "DB bench 30 lb x 10'",
+        "expected": [
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 10,
+            "load": 30,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          }
+        ],
+        "clarify": false
+      },
+      {
+        "message": "DB bench 30 lb x 10",
+        "expected": [
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 10,
+            "load": 30,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          },
+          {
+            "exercise": "Dumbbell bench press",
+            "reps": 10,
+            "load": 30,
+            "unit": "lb",
+            "set_type": "Working",
+            "note": ""
+          }
+        ],
+        "clarify": false
+      }
+    ]
+  }
+]

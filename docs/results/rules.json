@@ -1,0 +1,174 @@
+{
+  "mode": "baseline",
+  "history": true,
+  "recent_chat": true,
+  "json_mode": false,
+  "turns": 41,
+  "exact_turn_accuracy": 0.8048780487804879,
+  "field_accuracy": 0.8376068376068376,
+  "clarification_decision_accuracy": 0.8048780487804879,
+  "median_latency_ms": 0.028,
+  "failures": [
+    {
+      "case": "number-words",
+      "message": "I managed twelve goblet squat reps using a 24 kilogram kettlebell.",
+      "expected": [
+        {
+          "exercise": "Goblet squat",
+          "reps": 12,
+          "load": 24,
+          "unit": "kg",
+          "set_type": "Working",
+          "note": ""
+        }
+      ],
+      "actual": [],
+      "expected_clarification": false,
+      "actual_clarification": true,
+      "error": null
+    },
+    {
+      "case": "reverse-order",
+      "message": "With 180 pounds on the leg press, I got nine reps.",
+      "expected": [
+        {
+          "exercise": "Leg press",
+          "reps": 9,
+          "load": 180,
+          "unit": "lb",
+          "set_type": "Working",
+          "note": ""
+        }
+      ],
+      "actual": [],
+      "expected_clarification": false,
+      "actual_clarification": true,
+      "error": null
+    },
+    {
+      "case": "conversational-decimal",
+      "message": "My dumbbell row set was ten reps with 27.5 pounds.",
+      "expected": [
+        {
+          "exercise": "Dumbbell row",
+          "reps": 10,
+          "load": 27.5,
+          "unit": "lb",
+          "set_type": "Working",
+          "note": ""
+        }
+      ],
+      "actual": [],
+      "expected_clarification": false,
+      "actual_clarification": true,
+      "error": null
+    },
+    {
+      "case": "rename",
+      "message": "Actually, I used dumbbells for that press.",
+      "expected": [
+        {
+          "exercise": "Dumbbell bench press",
+          "reps": 8,
+          "load": 65,
+          "unit": "lb",
+          "set_type": "Working",
+          "note": ""
+        }
+      ],
+      "actual": [
+        {
+          "exercise": "Barbell bench press",
+          "reps": 8,
+          "load": 65.0,
+          "unit": "lb",
+          "set_type": "Working",
+          "note": ""
+        }
+      ],
+      "expected_clarification": false,
+      "actual_clarification": true,
+      "error": null
+    },
+    {
+      "case": "correction-reps",
+      "message": "I counted wrong; that was nine reps.",
+      "expected": [
+        {
+          "exercise": "Dumbbell row",
+          "reps": 9,
+          "load": 27.5,
+          "unit": "lb",
+          "set_type": "Working",
+          "note": ""
+        }
+      ],
+      "actual": [
+        {
+          "exercise": "Dumbbell row",
+          "reps": 10,
+          "load": 27.5,
+          "unit": "lb",
+          "set_type": "Working",
+          "note": ""
+        }
+      ],
+      "expected_clarification": false,
+      "actual_clarification": true,
+      "error": null
+    },
+    {
+      "case": "two-exercises",
+      "message": "I did 12 hip thrusts at 135 lb and 9 leg press reps at 180 lb.",
+      "expected": [
+        {
+          "exercise": "Hip thrust",
+          "reps": 12,
+          "load": 135,
+          "unit": "lb",
+          "set_type": "Working",
+          "note": ""
+        },
+        {
+          "exercise": "Leg press",
+          "reps": 9,
+          "load": 180,
+          "unit": "lb",
+          "set_type": "Working",
+          "note": ""
+        }
+      ],
+      "actual": [],
+      "expected_clarification": false,
+      "actual_clarification": true,
+      "error": null
+    },
+    {
+      "case": "out-of-domain",
+      "message": "Thanks for the help",
+      "expected": [],
+      "actual": [],
+      "expected_clarification": false,
+      "actual_clarification": true,
+      "error": null
+    },
+    {
+      "case": "absolute-load",
+      "message": "I deadlifted for 3 reps with 80 kilograms.",
+      "expected": [
+        {
+          "exercise": "Deadlift",
+          "reps": 3,
+          "load": 80,
+          "unit": "kg",
+          "set_type": "Working",
+          "note": ""
+        }
+      ],
+      "actual": [],
+      "expected_clarification": false,
+      "actual_clarification": true,
+      "error": null
+    }
+  ]
+}
