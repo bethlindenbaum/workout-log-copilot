@@ -21,8 +21,8 @@ See [SETUP.md](SETUP.md) for language-model configuration, storage, and a demo w
 
 ## Video Links
 
-- Project demo — pending recording.
-- Technical walkthrough — pending recording.
+- [Project demo](videos/project_demo.mp4)
+- [Technical walkthrough](videos/technical_walkthrough.mp4)
 
 ## Evaluation
 
